@@ -141,61 +141,64 @@ describe('useToolsTransform', () => {
       asPath: '/tools',
       query: {},
     });
+    mockRouter.push.resetHistory();
+    mockRouter.replace.resetHistory();
   });
 
   it('waits until router.isReady is true before syncing', () => {
     mockRouter.isReady = false;
-    cy.mount(<TestHarness tick={0} />);
-    cy.get('@routerReplace').should('not.have.been.called');
+    cy.mount(<TestHarness tick={0} />).then(({ rerender }) => {
+      cy.get('@routerReplace').should('not.have.been.called');
 
-    cy.then(() => {
-      mockRouter.isReady = true;
-      cy.mount(<TestHarness tick={1} />);
+      cy.then(() => {
+        mockRouter.isReady = true;
+        rerender(<TestHarness tick={1} />);
+      });
+      cy.get('@routerReplace').should('have.been.calledOnce');
     });
-    cy.get('@routerReplace').should('have.been.calledOnce');
   });
 
   it('syncs transform state when router query and asPath change (e.g. Back/Forward or navbar link)', () => {
-    cy.mount(<TestHarness tick={0} />);
+    cy.mount(<TestHarness tick={0} />).then(({ rerender }) => {
+      cy.get('[data-testid="count"]').should('have.text', '2');
+      cy.get('[data-testid="languages"]').should('have.text', '');
 
-    cy.get('[data-testid="count"]').should('have.text', '2');
-    cy.get('[data-testid="languages"]').should('have.text', '');
+      // Simulate navigating to a filtered URL with array query params
+      cy.then(() => {
+        mockRouter.query = {
+          languages: ['Python'],
+          showObsolete: 'true',
+          supportsBowtie: 'true',
+        };
+        mockRouter.asPath =
+          '/tools?languages=Python&showObsolete=true&supportsBowtie=true';
+        rerender(<TestHarness tick={1} />);
+      });
 
-    // Simulate navigating to a filtered URL with array query params
-    cy.then(() => {
-      mockRouter.query = {
-        languages: ['Python'],
-        showObsolete: 'true',
-        supportsBowtie: 'true',
-      };
-      mockRouter.asPath =
-        '/tools?languages=Python&showObsolete=true&supportsBowtie=true';
-      cy.mount(<TestHarness tick={1} />);
+      cy.get('[data-testid="count"]').should('have.text', '1');
+      cy.get('[data-testid="languages"]').should('have.text', 'Python');
+
+      // Simulate clicking Tools navbar link or browser Back to empty filters
+      cy.then(() => {
+        mockRouter.query = {
+          query: '',
+          sortBy: 'name',
+          sortOrder: 'ascending',
+          groupBy: 'toolingTypes',
+          licenses: '',
+          languages: '',
+          drafts: '',
+          toolingTypes: '',
+          environments: '',
+        };
+        mockRouter.asPath =
+          '/tools?query=&sortBy=name&sortOrder=ascending&groupBy=toolingTypes&licenses=&languages=&drafts=&toolingTypes=&environments=';
+        rerender(<TestHarness tick={2} />);
+      });
+
+      cy.get('[data-testid="count"]').should('have.text', '2');
+      cy.get('[data-testid="languages"]').should('have.text', '');
     });
-
-    cy.get('[data-testid="count"]').should('have.text', '1');
-    cy.get('[data-testid="languages"]').should('have.text', 'Python');
-
-    // Simulate clicking Tools navbar link or browser Back to empty filters
-    cy.then(() => {
-      mockRouter.query = {
-        query: '',
-        sortBy: 'name',
-        sortOrder: 'ascending',
-        groupBy: 'toolingTypes',
-        licenses: '',
-        languages: '',
-        drafts: '',
-        toolingTypes: '',
-        environments: '',
-      };
-      mockRouter.asPath =
-        '/tools?query=&sortBy=name&sortOrder=ascending&groupBy=toolingTypes&licenses=&languages=&drafts=&toolingTypes=&environments=';
-      cy.mount(<TestHarness tick={2} />);
-    });
-
-    cy.get('[data-testid="count"]').should('have.text', '2');
-    cy.get('[data-testid="languages"]').should('have.text', '');
   });
 
   it('supports search, filtering, sorting, grouping, and single-push resetTransform', () => {
@@ -204,7 +207,14 @@ describe('useToolsTransform', () => {
     cy.get('@routerPush').should('have.been.calledOnce');
 
     cy.get('[data-testid="reset"]').click();
-    cy.get('@routerPush').should('have.been.calledTwice');
+    cy.get('@routerPush')
+      .should('have.been.calledTwice')
+      .and(
+        'have.been.calledWith',
+        '/tools?query=&sortBy=name&sortOrder=ascending&groupBy=toolingTypes&licenses=&languages=&drafts=&toolingTypes=&environments=&showObsolete=false&supportsBowtie=false',
+        undefined,
+        { shallow: true },
+      );
 
     cy.get('[data-testid="fn-update"]').click();
     cy.get('[data-testid="names"]').should('have.text', 'ajv');
@@ -218,10 +228,10 @@ describe('useToolsTransform', () => {
 
     cy.get('[data-testid="sort-bowtie-asc"]').click();
     cy.get('[data-testid="groups"]').should('contain', 'JavaScript');
-    cy.get('[data-testid="names"]').should('match', /^ajv,/);
+    cy.get('[data-testid="names"]').invoke('text').should('match', /^ajv,/);
 
     cy.get('[data-testid="sort-bowtie-desc"]').click();
     cy.get('[data-testid="groups"]').should('contain', 'custom-type');
-    cy.get('[data-testid="names"]').should('match', /,ajv$/);
+    cy.get('[data-testid="names"]').invoke('text').should('match', /,ajv$/);
   });
 });
