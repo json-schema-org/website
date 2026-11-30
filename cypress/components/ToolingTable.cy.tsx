@@ -434,4 +434,90 @@ describe('ToolingTable Bowtie UX', () => {
     cy.contains('Python jsonschema').should('exist');
     cy.contains('Ajv').should('exist');
   });
+
+  it('keeps tools visible while loading when supportsBowtie filter is on, and filters once loaded', () => {
+    cy.intercept(
+      'GET',
+      'https://bowtie.report/api/v1/json-schema-org/implementations',
+      (req) => {
+        req.on('response', (res) => {
+          res.setDelay(800);
+        });
+        req.reply({ statusCode: 200, body: mockBowtieSuccessData });
+      },
+    ).as('getBowtieFilterLoading');
+
+    cy.mount(
+      <ToolingTable
+        toolsByGroup={mockToolsByGroup}
+        transform={{ ...defaultTransform, supportsBowtie: 'true' }}
+        setTransform={() => {}}
+        numberOfTools={2}
+      />,
+    );
+
+    // While loading, tools must remain visible with loading spinners and NOT collapse to "No Tools Found :("
+    cy.get('[data-testid="bowtie-loading-spinner"]').should('exist');
+    cy.contains('Python jsonschema').should('exist');
+    cy.contains('Ajv').should('exist');
+    cy.contains('No Tools Found :(').should('not.exist');
+
+    // Once fetch completes, filtering applies: Python jsonschema has bowtie data, Ajv does not
+    cy.wait('@getBowtieFilterLoading');
+    cy.contains('Python jsonschema').should('exist');
+    cy.contains('Ajv').should('not.exist');
+  });
+
+  it('renders root URI match from Bowtie report for tools with subpath source', () => {
+    const rootMatchTool: JSONSchemaTool = {
+      name: 'Subpath Tool',
+      description: 'Tool with subpath repo',
+      toolingTypes: ['validator'],
+      languages: ['Python'],
+      source: 'https://github.com/example-org/repo/packages/subtool',
+      license: 'MIT',
+      supportedDialects: {
+        draft: ['2020-12'],
+      },
+    };
+
+    const mockRootMatchReport = {
+      'https://github.com/example-org/repo': {
+        id: 'example-tool',
+        dialects: ['draft2020-12'],
+        badges_urls: {
+          supported_versions:
+            'https://img.shields.io/badge/versions-supported-blue',
+          compliance: {},
+        },
+      },
+    };
+
+    cy.intercept(
+      'GET',
+      'https://bowtie.report/api/v1/json-schema-org/implementations',
+      {
+        statusCode: 200,
+        body: mockRootMatchReport,
+      },
+    ).as('getBowtieRootMatch');
+
+    cy.mount(
+      <ToolingTable
+        toolsByGroup={{ validator: [rootMatchTool] }}
+        transform={defaultTransform}
+        setTransform={() => {}}
+        numberOfTools={1}
+      />,
+    );
+
+    cy.wait('@getBowtieRootMatch');
+    cy.get('a[title="See at Bowtie"]')
+      .should('exist')
+      .and(
+        'have.attr',
+        'href',
+        'https://bowtie.report/#/implementations/example-tool',
+      );
+  });
 });
