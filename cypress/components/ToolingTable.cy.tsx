@@ -403,4 +403,35 @@ describe('ToolingTable Bowtie UX', () => {
     cy.get('[data-testid="bowtie-retry-button"]').focus();
     cy.get('[data-testid="bowtie-retry-button"]').should('have.focus');
   });
+
+  it('renders null fallback when Bowtie report response is null without error (desktop and mobile)', () => {
+    cy.intercept(
+      'GET',
+      'https://bowtie.report/api/v1/json-schema-org/implementations',
+      {
+        statusCode: 200,
+        body: null,
+      },
+    ).as('getBowtieNullResponse');
+
+    cy.mount(
+      <ToolingTable
+        toolsByGroup={mockToolsByGroup}
+        transform={defaultTransform}
+        setTransform={() => {}}
+        numberOfTools={2}
+      />,
+    );
+
+    cy.wait('@getBowtieNullResponse');
+    // Ensure loading and error indicators are not present
+    cy.get('[data-testid="bowtie-loading-spinner"]').should('not.exist');
+    cy.get('[data-testid="bowtie-error-banner"]').should('not.exist');
+    cy.get('[data-testid="bowtie-cell-error"]').should('not.exist');
+    cy.get('[data-testid="bowtie-mobile-error"]').should('not.exist');
+    cy.get('[data-testid="bowtie-mobile-loading"]').should('not.exist');
+    // Verify tools remain rendered and functional
+    cy.contains('Python jsonschema').should('exist');
+    cy.contains('Ajv').should('exist');
+  });
 });
