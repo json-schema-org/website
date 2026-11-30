@@ -117,7 +117,7 @@ const ToolingTable = ({
   const filteredToolsByGroup = Object.fromEntries(
     Object.entries(toolsByGroup).map(([group, tools]) => [
       group,
-      transform.supportsBowtie === 'true' && !bowtieError
+      transform.supportsBowtie === 'true' && Boolean(bowtieReport)
         ? tools.filter((tool) => Boolean(getBowtieData(tool)))
         : tools,
     ]),
