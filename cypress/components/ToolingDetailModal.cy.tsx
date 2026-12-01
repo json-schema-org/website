@@ -96,7 +96,7 @@ describe('ToolingDetailModal Component', () => {
     cy.get('img[alt="landscape logos"]').should(
       'have.attr',
       'src',
-      'img/tools/logos/example.svg',
+      '/img/tools/logos/example.svg',
     );
     section('Source')
       .find('a')
@@ -116,6 +116,36 @@ describe('ToolingDetailModal Component', () => {
       .find('a')
       .should('have.attr', 'href', 'https://github.com/example/engine');
     section('Landscape').should('contain.text', 'Yes');
+  });
+
+  describe('on a route nested below /tools', () => {
+    let originalUrl: string;
+
+    beforeEach(() => {
+      cy.window().then((win) => {
+        originalUrl = win.location.href;
+        win.history.replaceState(win.history.state, '', '/tools/nested/');
+      });
+    });
+
+    afterEach(() => {
+      cy.window().then((win) => {
+        win.history.replaceState(win.history.state, '', originalUrl);
+      });
+    });
+
+    it('still loads the logo from the root of the site', () => {
+      mountModal();
+
+      cy.location('pathname').should('eq', '/tools/nested/');
+      // The property, unlike the attribute, is resolved against the page's URL
+      cy.get('img[alt="landscape logos"]').should(($img) => {
+        const { origin, pathname } = new URL($img.prop('src'));
+
+        expect(origin).to.equal(window.location.origin);
+        expect(pathname).to.equal('/img/tools/logos/example.svg');
+      });
+    });
   });
 
   it('says how to make the tool compliant, and shows its notes', () => {
