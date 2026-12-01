@@ -774,4 +774,39 @@ export default Component;`;
     // Check if clipboard writeText is called with the correct code
     cy.get('@clipboardWriteText').should('have.been.calledWith', specialCode);
   });
+
+  it('does not treat Object.prototype keys as schema reference links', () => {
+    const protoSchema = JSON.stringify(
+      {
+        $schema: 'https://json-schema.org/draft/2020-12/schema',
+        type: 'object',
+        properties: {
+          toString: { type: 'string' },
+          constructor: { type: 'string' },
+          valueOf: { type: 'number' },
+          hasOwnProperty: { type: 'boolean' },
+        },
+      },
+      null,
+      2,
+    );
+
+    cy.mount(<JsonEditor initialCode={protoSchema} />);
+
+    const protoKeys = ['toString', 'constructor', 'valueOf', 'hasOwnProperty'];
+    protoKeys.forEach((key) => {
+      cy.contains('span[title="objectProperty"]', new RegExp(`^${key}$`))
+        .should('not.have.class', 'cursor-pointer')
+        .click();
+      cy.get('@routerPush').should('not.have.been.called');
+    });
+
+    cy.contains('span[title="objectProperty"]', /^properties$/)
+      .should('have.class', 'cursor-pointer')
+      .click();
+    cy.get('@routerPush').should(
+      'have.been.calledWith',
+      '/understanding-json-schema/reference/object#properties',
+    );
+  });
 });
