@@ -776,24 +776,29 @@ export default Component;`;
   });
 
   it('does not treat Object.prototype keys as schema reference links', () => {
-    const protoSchema = JSON.stringify(
-      {
-        $schema: 'https://json-schema.org/draft/2020-12/schema',
-        type: 'object',
-        properties: {
-          toString: { type: 'string' },
-          constructor: { type: 'string' },
-          valueOf: { type: 'number' },
-          hasOwnProperty: { type: 'boolean' },
-        },
-      },
-      null,
-      2,
-    );
+    // Include prototype keys at root level where isJsonScope === true
+    const protoSchema = `{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "__proto__": "custom-proto",
+  "toString": "custom-string",
+  "constructor": "custom-constructor",
+  "valueOf": "custom-value",
+  "hasOwnProperty": "custom-prop",
+  "properties": {
+    "item": { "type": "string" }
+  }
+}`;
 
     cy.mount(<JsonEditor initialCode={protoSchema} />);
 
-    const protoKeys = ['toString', 'constructor', 'valueOf', 'hasOwnProperty'];
+    const protoKeys = [
+      '__proto__',
+      'toString',
+      'constructor',
+      'valueOf',
+      'hasOwnProperty',
+    ];
     protoKeys.forEach((key) => {
       cy.contains('span[title="objectProperty"]', new RegExp(`^${key}$`))
         .should('not.have.class', 'cursor-pointer')
