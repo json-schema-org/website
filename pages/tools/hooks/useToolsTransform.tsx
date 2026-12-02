@@ -67,5 +67,5 @@ export default function useToolsTransform() {
     [setTransform],
   );
 
-  return { transform, setTransform, resetTransform };
+  return { transform, setTransform, resetTransform, ready: router.isReady };
 }
