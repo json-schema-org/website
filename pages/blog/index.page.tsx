@@ -60,7 +60,10 @@ export async function getStaticProps({ query }: { query: any }) {
 
   return {
     props: {
-      blogPosts,
+      blogPosts: blogPosts.map(({ content, ...post }) => ({
+        ...post,
+        readingMinutes: readingTime(content).minutes,
+      })),
       filterTag,
     },
   };
@@ -181,9 +184,7 @@ export default function StaticMarkdownPage({
   });
 
   const recentBlog = postsSortedByDate;
-  const timeToRead = Math.ceil(
-    readingTime(recentBlog[0]?.content || '').minutes,
-  );
+  const timeToRead = Math.ceil(recentBlog[0]?.readingMinutes ?? 0);
 
   // Collect all unique categories across posts.
   const allTagsSet = new Set<string>();
@@ -329,8 +330,8 @@ export default function StaticMarkdownPage({
         {/* Blog Posts Grid */}
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6 grid-flow-row mb-16 bg-white dark:bg-slate-800 mx-auto p-4'>
           {currentPagePosts.map((blogPost: any, idx: number) => {
-            const { frontmatter, content } = blogPost;
-            const postTimeToRead = Math.ceil(readingTime(content).minutes);
+            const { frontmatter } = blogPost;
+            const postTimeToRead = Math.ceil(blogPost.readingMinutes);
 
             return (
               <section key={blogPost.slug}>
