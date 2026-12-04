@@ -136,78 +136,89 @@ that should not appear
 });
 
 describe('MetaTags Component', () => {
-  let capturedHeadElements: React.ReactElement[] = [];
-
   const mountWithHeadCapture = (ui: React.ReactElement, asPath = '/') => {
-    capturedHeadElements = [];
+    const headState = {
+      elements: [] as React.ReactElement[],
+    };
     const router = mockNextRouter();
     router.asPath = asPath;
 
     const headManager = {
       mountedInstances: new Set(),
       updateHead: (elements: React.ReactElement[]) => {
-        capturedHeadElements = elements;
+        headState.elements = elements;
       },
     };
 
-    return cy.mount(
+    cy.mount(
       <HeadManagerContext.Provider value={headManager}>
         {ui}
       </HeadManagerContext.Provider>,
     );
+
+    return cy
+      .wrap(headState)
+      .its('elements')
+      .should('have.length.greaterThan', 0);
   };
 
-  const findMeta = (attrName: 'name' | 'property', attrValue: string) =>
-    capturedHeadElements.find(
+  const findMeta = (
+    elements: React.ReactElement[],
+    attrName: 'name' | 'property',
+    attrValue: string,
+  ) =>
+    elements.find(
       (el) => el.type === 'meta' && el.props[attrName] === attrValue,
     );
 
   it('renders default Open Graph and Twitter Card tags', () => {
-    mountWithHeadCapture(<MetaTags />, '/docs').then(() => {
-      const titleEl = capturedHeadElements.find((el) => el.type === 'title');
+    mountWithHeadCapture(<MetaTags />, '/docs').then((elements) => {
+      const titleEl = elements.find(
+        (el: React.ReactElement) => el.type === 'title',
+      );
       expect(titleEl?.props.children).to.equal(DEFAULT_SITE_NAME);
 
-      expect(findMeta('name', 'description')?.props.content).to.equal(
+      expect(findMeta(elements, 'name', 'description')?.props.content).to.equal(
         DEFAULT_META_DESCRIPTION,
       );
-      expect(findMeta('property', 'og:type')?.props.content).to.equal(
+      expect(findMeta(elements, 'property', 'og:type')?.props.content).to.equal(
         'website',
       );
-      expect(findMeta('property', 'og:site_name')?.props.content).to.equal(
-        DEFAULT_SITE_NAME,
-      );
-      expect(findMeta('property', 'og:title')?.props.content).to.equal(
-        DEFAULT_SITE_NAME,
-      );
-      expect(findMeta('property', 'og:description')?.props.content).to.equal(
-        DEFAULT_META_DESCRIPTION,
-      );
-      expect(findMeta('property', 'og:url')?.props.content).to.equal(
+      expect(
+        findMeta(elements, 'property', 'og:site_name')?.props.content,
+      ).to.equal(DEFAULT_SITE_NAME);
+      expect(
+        findMeta(elements, 'property', 'og:title')?.props.content,
+      ).to.equal(DEFAULT_SITE_NAME);
+      expect(
+        findMeta(elements, 'property', 'og:description')?.props.content,
+      ).to.equal(DEFAULT_META_DESCRIPTION);
+      expect(findMeta(elements, 'property', 'og:url')?.props.content).to.equal(
         `${SITE_URL}/docs`,
       );
-      expect(findMeta('property', 'og:image')?.props.content).to.equal(
-        `${SITE_URL}${DEFAULT_OG_IMAGE}`,
-      );
-      expect(findMeta('property', 'og:image:alt')?.props.content).to.equal(
-        DEFAULT_SITE_NAME,
-      );
+      expect(
+        findMeta(elements, 'property', 'og:image')?.props.content,
+      ).to.equal(`${SITE_URL}${DEFAULT_OG_IMAGE}`);
+      expect(
+        findMeta(elements, 'property', 'og:image:alt')?.props.content,
+      ).to.equal(DEFAULT_SITE_NAME);
 
-      expect(findMeta('name', 'twitter:card')?.props.content).to.equal(
-        'summary_large_image',
-      );
-      expect(findMeta('name', 'twitter:site')?.props.content).to.equal(
-        DEFAULT_TWITTER_HANDLE,
-      );
-      expect(findMeta('name', 'twitter:title')?.props.content).to.equal(
-        DEFAULT_SITE_NAME,
-      );
-      expect(findMeta('name', 'twitter:description')?.props.content).to.equal(
-        DEFAULT_META_DESCRIPTION,
-      );
-      expect(findMeta('name', 'twitter:image')?.props.content).to.equal(
-        `${SITE_URL}${DEFAULT_OG_IMAGE}`,
-      );
-      expect(findMeta('name', 'robots')).to.equal(undefined);
+      expect(
+        findMeta(elements, 'name', 'twitter:card')?.props.content,
+      ).to.equal('summary_large_image');
+      expect(
+        findMeta(elements, 'name', 'twitter:site')?.props.content,
+      ).to.equal(DEFAULT_TWITTER_HANDLE);
+      expect(
+        findMeta(elements, 'name', 'twitter:title')?.props.content,
+      ).to.equal(DEFAULT_SITE_NAME);
+      expect(
+        findMeta(elements, 'name', 'twitter:description')?.props.content,
+      ).to.equal(DEFAULT_META_DESCRIPTION);
+      expect(
+        findMeta(elements, 'name', 'twitter:image')?.props.content,
+      ).to.equal(`${SITE_URL}${DEFAULT_OG_IMAGE}`);
+      expect(findMeta(elements, 'name', 'robots')).to.equal(undefined);
     });
   });
 
@@ -224,28 +235,28 @@ describe('MetaTags Component', () => {
         twitterCreator='JulianWasTaken'
       />,
       '/blog/posts/bowtie-intro',
-    ).then(() => {
-      expect(findMeta('property', 'og:type')?.props.content).to.equal(
+    ).then((elements) => {
+      expect(findMeta(elements, 'property', 'og:type')?.props.content).to.equal(
         'article',
       );
-      expect(findMeta('property', 'og:url')?.props.content).to.equal(
+      expect(findMeta(elements, 'property', 'og:url')?.props.content).to.equal(
         `${SITE_URL}/blog/posts/bowtie-intro`,
       );
-      expect(findMeta('property', 'og:image')?.props.content).to.equal(
-        `${SITE_URL}/img/posts/2022/bowtie-intro/cover.webp`,
-      );
       expect(
-        findMeta('property', 'article:published_time')?.props.content,
+        findMeta(elements, 'property', 'og:image')?.props.content,
+      ).to.equal(`${SITE_URL}/img/posts/2022/bowtie-intro/cover.webp`);
+      expect(
+        findMeta(elements, 'property', 'article:published_time')?.props.content,
       ).to.equal('2022-11-16T00:00:00.000Z');
-      expect(findMeta('property', 'article:author')?.props.content).to.equal(
-        'Julian Berman',
-      );
-      expect(findMeta('property', 'article:tag')?.props.content).to.equal(
-        'Update',
-      );
-      expect(findMeta('name', 'twitter:creator')?.props.content).to.equal(
-        '@JulianWasTaken',
-      );
+      expect(
+        findMeta(elements, 'property', 'article:author')?.props.content,
+      ).to.equal('Julian Berman');
+      expect(
+        findMeta(elements, 'property', 'article:tag')?.props.content,
+      ).to.equal('Update');
+      expect(
+        findMeta(elements, 'name', 'twitter:creator')?.props.content,
+      ).to.equal('@JulianWasTaken');
     });
   });
 
@@ -259,11 +270,13 @@ describe('MetaTags Component', () => {
         noindex
       />,
       '/404',
-    ).then(() => {
-      expect(findMeta('property', 'og:description')?.props.content).to.equal(
+    ).then((elements) => {
+      expect(
+        findMeta(elements, 'property', 'og:description')?.props.content,
+      ).to.equal(
         'This is a fallback paragraph extracted cleanly from markdown content.',
       );
-      expect(findMeta('name', 'robots')?.props.content).to.equal(
+      expect(findMeta(elements, 'name', 'robots')?.props.content).to.equal(
         'noindex,nofollow',
       );
     });
