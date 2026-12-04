@@ -1,6 +1,6 @@
 import React from 'react';
 import { getLayout } from '~/components/Sidebar';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import { SectionContext } from '~/context';
 import { Headline1 } from '~/components/Headlines';
 import Card from '~/components/Card';
@@ -14,9 +14,10 @@ export default function Content() {
 
   return (
     <SectionContext.Provider value='docs'>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags
+        title={newTitle}
+        description='Discover everything you can do with JSON Schema across APIs, configuration, data validation, and code generation.'
+      />
       <Headline1>{newTitle}</Headline1>
       <p className='px-4 sm:px-0'>
         Discover everything you can do with JSON Schema. This section presents

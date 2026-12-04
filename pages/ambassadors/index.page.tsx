@@ -1,5 +1,6 @@
 import React from 'react';
 import { getLayout } from '~/components/SiteLayout';
+import MetaTags from '~/components/MetaTags';
 import { SectionContext } from '~/context';
 
 import ambassadorList from '~/data/ambassadors-contributions.json';
@@ -30,6 +31,10 @@ export default function ambassadorPages({
 }) {
   return (
     <SectionContext.Provider value='ambassador'>
+      <MetaTags
+        title='JSON Schema - Ambassadors'
+        description='The JSON Schema Ambassadors Program recognizes the people who drive adoption, innovation, and knowledge sharing in the JSON Schema community.'
+      />
       <div
         className='max-w-screen-xl block px-4 sm:px-6 lg:px-8 mx-auto w-full'
         data-testid='Container-main'
