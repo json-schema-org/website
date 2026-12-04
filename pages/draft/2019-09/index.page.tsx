@@ -1,5 +1,6 @@
 import React from 'react';
 import { getLayout } from '~/components/Sidebar';
+import MetaTags from '~/components/MetaTags';
 import fs from 'fs';
 import matter from 'gray-matter';
 import StyledMarkdown from '~/components/StyledMarkdown';
@@ -34,6 +35,10 @@ export default function ImplementationsPages({
   const fileRenderType = 'indexmd';
   return (
     <SectionContext.Provider value={null}>
+      <MetaTags
+        title={`JSON Schema - ${frontmatter.title}`}
+        markdown={blocks.index}
+      />
       <Headline1>{frontmatter.title}</Headline1>
       <DocTable frontmatter={frontmatter} />
       <StyledMarkdown markdown={blocks.index} />

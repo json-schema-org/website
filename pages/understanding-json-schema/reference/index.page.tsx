@@ -1,6 +1,6 @@
 import React from 'react';
 import { getLayout } from '~/components/Sidebar';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import { Headline1 } from '~/components/Headlines';
 import { SectionContext } from '~/context';
 import Card from '~/components/Card';
@@ -13,9 +13,10 @@ export default function Welcome() {
   const newTitle = 'JSON Schema reference';
   return (
     <SectionContext.Provider value='learn'>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags
+        title={newTitle}
+        description='Master the full power of JSON Schema with our reference documentation covering keywords, types, and composition.'
+      />
       <Headline1>{newTitle}</Headline1>
       <p>
         Master the full power of JSON Schema with our reference documentation.

@@ -1,7 +1,7 @@
 /* eslint-disable linebreak-style */
 import React, { useState, useEffect, useRef } from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
+import MetaTags from '~/components/MetaTags';
 import fs from 'fs';
 import { getLayout } from '~/components/SiteLayout';
 import matter from 'gray-matter';
@@ -221,9 +221,10 @@ export default function StaticMarkdownPage({
   return (
     // @ts-ignore
     <SectionContext.Provider value='blog'>
-      <Head>
-        <title>JSON Schema Blog</title>
-      </Head>
+      <MetaTags
+        title='JSON Schema Blog'
+        description='Read the latest news, case studies, engineering deep dives, and community updates from the JSON Schema team.'
+      />
       <div className='max-w-[1400px] mx-auto overflow-x-hidden flex flex-col items-center mt-0 sm:mt-10'>
         {recentBlog[0] && (
           <div className='relative w-full h-[500px] sm:h-[400px] bg-black clip-bottom mt-1.5 flex flex-col items-center justify-start dark:bg-slate-700'>

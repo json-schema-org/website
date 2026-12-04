@@ -1,7 +1,7 @@
 import React from 'react';
 import { getLayout } from '~/components/Sidebar';
 import fs from 'fs';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import { Headline1 } from '~/components/Headlines';
 import matter from 'gray-matter';
 import StyledMarkdown from '~/components/StyledMarkdown';
@@ -28,9 +28,7 @@ export default function ContentExample({ blocks }: { blocks: any[] }) {
     'https://github.com/json-schema-org/community/blob/main/programs/sponsors/sponsors.md';
   return (
     <SectionContext.Provider value='docs'>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags title={newTitle} markdown={blocks[0]} />
       <Headline1>{newTitle}</Headline1>
       <StyledMarkdown markdown={blocks[0]} />
       <NextPrevButton
