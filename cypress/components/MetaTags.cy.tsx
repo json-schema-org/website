@@ -95,6 +95,18 @@ JSON Schema is a [powerful tool](https://json-schema.org) for **validating** \`J
       const md = '# Only Heading\n\nShort.';
       expect(extractMetaDescription(md)).to.equal(DEFAULT_META_DESCRIPTION);
     });
+
+    it('ignores multiline HTML comments and strips inline HTML tags', () => {
+      const md = `<!--
+multiline comment
+that should not appear
+-->
+
+<p>JSON Schema supports <strong>rich</strong> validation keywords.</p>`;
+      expect(extractMetaDescription(md)).to.equal(
+        'JSON Schema supports rich validation keywords.',
+      );
+    });
   });
 
   describe('normalizeTwitterHandle', () => {
