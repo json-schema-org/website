@@ -57,7 +57,7 @@ To validate against `allOf`, the given data must be valid against all of the giv
 "too long"
 ```
 
-> [allOf](#allof) can not be used to \"extend\" a schema to add more
+> [allOf](#allOf) can not be used to \"extend\" a schema to add more
 details to it in the sense of object-oriented inheritance. [Instances](../../learn/glossary#instance)
 must independently be valid against \"all of\" the schemas in the
 `allOf`. See the section on [Extending Closed Schemas](../../understanding-json-schema/reference/object#extending) for more
