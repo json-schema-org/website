@@ -3534,3 +3534,21 @@
   homepage: 'https://github.com/clairey-zx81/json-model'
   supportedDialects:
     draft: ['2020-12']
+
+
+- name: Utilize Schema
+  description: 'JSON Schema to TypeScript code generator with support for resolving local, external, and cyclic references. Generates TypeScript types, Zod schemas, and Effect Schema codecs.'
+  toolingTypes: ['schema-to-types', 'schema-to-code']
+  languages: ['TypeScript']
+  environments: ['Command Line', 'Node.js', 'Web (Online)']
+  maintainers:
+    - name: 'Matej Bransky'
+      username: 'MatejBransky'
+      platform: 'github'
+  license: 'MIT'
+  source: 'https://github.com/MatejBransky/utilize-schema'
+  homepage: 'https://matejbransky.github.io/utilize-schema/'
+  supportedDialects:
+    draft: ['1', '2', '3', '4', '6', '7', '2019-09', '2020-12']
+  toolingListingNotes: 'Available as npm packages and through an online playground.'
+  lastUpdated: '2026-12-05'
