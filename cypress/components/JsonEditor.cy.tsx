@@ -164,6 +164,49 @@ describe('JSON Editor Component', () => {
     });
   });
 
+  it('should link nested schema keywords, including inside prefixItems', () => {
+    const schema = {
+      $defs: {
+        closed: { type: 'string' },
+      },
+      type: 'array',
+      prefixItems: [
+        { type: 'number' },
+        { enum: ['Street, Avenue', 'Boulevard'] },
+      ],
+      items: { type: 'string' },
+      contains: { type: 'number' },
+      allOf: [{ not: { type: 'null' } }],
+      if: { type: 'array' },
+      then: { minItems: 1 },
+      else: { maxItems: 4 },
+    };
+    const links: Record<string, string> = {
+      prefixItems: '/understanding-json-schema/reference/array#tupleValidation',
+      contains: '/understanding-json-schema/reference/array#contains',
+      allOf: '/understanding-json-schema/reference/combining#allOf',
+      not: '/understanding-json-schema/reference/combining#not',
+      $defs: '/understanding-json-schema/structuring#defs',
+      if: '/understanding-json-schema/reference/conditionals#ifthenelse',
+      then: '/understanding-json-schema/reference/conditionals#ifthenelse',
+      else: '/understanding-json-schema/reference/conditionals#ifthenelse',
+      minItems: '/understanding-json-schema/reference/array#length',
+      maxItems: '/understanding-json-schema/reference/array#length',
+    };
+
+    cy.mount(<JsonEditor initialCode={JSON.stringify(schema, null, 2)} />);
+    cy.contains('Street, Avenue').should('be.visible');
+
+    Object.entries(links).forEach(([keyword, link]) => {
+      cy.get('span')
+        .filter((_, element) => element.textContent === keyword)
+        .first()
+        .click();
+      cy.get('@routerPush').should('have.been.calledWith', link);
+      cy.get('@routerPush').invoke('reset');
+    });
+  });
+
   // should render with meta regex props and check schema compliant
   it('should render with meta regex props', () => {
     const schemaCompliantMetaProps =

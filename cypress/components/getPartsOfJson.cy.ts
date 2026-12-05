@@ -118,4 +118,122 @@ describe('getPartsOfJson', () => {
         expect(json.substr(part.index, part.length)).to.equal(part.match);
       });
   });
+
+  const expectIndexes = (json: string) => {
+    getPartsOfJson(json)
+      .filter((part) => part.type !== 'arrayComma')
+      .forEach((part) => {
+        expect(json.substr(part.index, part.length), part.type).to.equal(
+          part.match,
+        );
+      });
+  };
+
+  it('should not split an array on a comma that is inside a string', () => {
+    const json = '{"tags":["hello, world","ok"],"n":1}';
+    const parts = getPartsOfJson(json);
+
+    expect(findPart(parts, 'stringValue', at('tags', 0))?.match).to.equal(
+      '"hello, world"',
+    );
+    expect(findPart(parts, 'stringValue', at('tags', 1))?.match).to.equal(
+      '"ok"',
+    );
+    expect(findPart(parts, 'stringValue', at('tags', 2))).to.equal(undefined);
+    expect(findPart(parts, 'objectProperty', at('n'))?.match).to.equal('n');
+    expect(findPart(parts, 'numberValue', at('n'))?.match).to.equal('1');
+
+    const commaInsideString = json.indexOf(',');
+    const commaBetweenElements = json.indexOf(',', commaInsideString + 1);
+    const commaParts = parts.filter((part) => part.type === 'arrayComma');
+    expect(
+      commaParts.some((part) => part.index === commaInsideString),
+    ).to.equal(false);
+    expect(
+      commaParts.some((part) => part.index === commaBetweenElements),
+    ).to.equal(true);
+    expectIndexes(json);
+  });
+
+  it('should keep commas inside strings when the array is pretty printed', () => {
+    const json = `{
+  "tags": ["hello, world", "ok"],
+  "n": 1
+}`;
+    const parts = parse(json);
+
+    expect(findPart(parts, 'stringValue', at('tags', 0))?.match).to.equal(
+      '"hello, world"',
+    );
+    expect(findPart(parts, 'stringValue', at('tags', 1))?.match).to.equal(
+      '"ok"',
+    );
+    expect(findPart(parts, 'numberValue', at('n'))?.match).to.equal('1');
+  });
+
+  it('should parse several commas, escaped quotes, and backslashes in one array', () => {
+    const values = ['say "hi, there"', 'a\\b,c', 'slash\\', ',', ',,'];
+    const json = JSON.stringify({ tags: values, n: 1 });
+    const parts = getPartsOfJson(json);
+
+    values.forEach((value, index) => {
+      expect(findPart(parts, 'stringValue', at('tags', index))?.match).to.equal(
+        JSON.stringify(value),
+      );
+    });
+    expect(findPart(parts, 'stringValue', at('tags', values.length))).to.equal(
+      undefined,
+    );
+    expect(findPart(parts, 'numberValue', at('n'))?.match).to.equal('1');
+    expectIndexes(json);
+  });
+
+  it('should ignore brackets and commas that only appear inside strings', () => {
+    const json = JSON.stringify([
+      'a]b, c',
+      { k: 'x,y' },
+      ['nested, comma', 2],
+      1,
+    ]);
+    const parts = getPartsOfJson(json);
+
+    expect(findPart(parts, 'stringValue', at(0))?.match).to.equal(
+      JSON.stringify('a]b, c'),
+    );
+    expect(findPart(parts, 'stringValue', at(1, 'k'))?.match).to.equal(
+      JSON.stringify('x,y'),
+    );
+    expect(findPart(parts, 'stringValue', at(2, 0))?.match).to.equal(
+      JSON.stringify('nested, comma'),
+    );
+    expect(findPart(parts, 'numberValue', at(2, 1))?.match).to.equal('2');
+    expect(findPart(parts, 'numberValue', at(3))?.match).to.equal('1');
+    expectIndexes(json);
+  });
+
+  it('should still split ordinary arrays on commas', () => {
+    const parts = getPartsOfJson('[1, 2, 3]');
+
+    expect(findPart(parts, 'numberValue', at(0))?.match).to.equal('1');
+    expect(findPart(parts, 'numberValue', at(1))?.match).to.equal('2');
+    expect(findPart(parts, 'numberValue', at(2))?.match).to.equal('3');
+    expect(findPart(parts, 'numberValue', at(3))).to.equal(undefined);
+  });
+
+  it('should keep enum strings that contain commas attached to the next keyword', () => {
+    const json = '{"enum":["Street, Avenue","Boulevard"],"minItems":1}';
+    const parts = getPartsOfJson(json);
+
+    expect(findPart(parts, 'stringValue', at('enum', 0))?.match).to.equal(
+      '"Street, Avenue"',
+    );
+    expect(findPart(parts, 'stringValue', at('enum', 1))?.match).to.equal(
+      '"Boulevard"',
+    );
+    expect(findPart(parts, 'objectProperty', at('minItems'))?.match).to.equal(
+      'minItems',
+    );
+    expect(findPart(parts, 'numberValue', at('minItems'))?.match).to.equal('1');
+    expectIndexes(json);
+  });
 });
