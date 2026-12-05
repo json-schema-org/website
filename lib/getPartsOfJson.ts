@@ -1,5 +1,5 @@
 import getFindResultsByGlobalRegExp from '~/lib/getFindResultsByGlobalRegExp';
-import { RegExpResult, RegExpGroupResult } from '~/components/JsonEditor';
+import { RegExpGroupResult } from '~/components/JsonEditor';
 
 const regexObject =
   /^\s*(?<objectStartBracket>{)(?<objectContent>.*)(?<objectEndBracket>})\s*$/g;
@@ -12,7 +12,6 @@ const regexNull = /^\s*(?<null>null)\s*$/g;
 // a quote is only escaped when it follows an odd number of backslashes,
 // so `\"` is escaped but `\\"` closes the string
 const regexDoubleQuote = /(?<=(?:^|[^\\])(?:\\\\)*)"/g;
-const regexCommaOrEndOfLine = /,/g;
 
 export type SyntaxPart = {
   type: string;
@@ -345,73 +344,80 @@ const getPartsOfJsonObjectContent = (
   }, []);
 };
 
+// A quote ends a string only when an even number of backslashes precedes it,
+// matching regexDoubleQuote: `\"` stays inside the string and `\\"` closes it.
+const isUnescapedQuote = (serializedJson: string, index: number): boolean => {
+  let backslashes = 0;
+  for (
+    let cursor = index - 1;
+    cursor >= 0 && serializedJson[cursor] === '\\';
+    cursor -= 1
+  ) {
+    backslashes += 1;
+  }
+  return backslashes % 2 === 0;
+};
+
+// Commas separate array elements only outside strings and nested containers.
+// A comma inside `"hello, world"` or `{"a":"x,y"}` is not a separator.
+const getTopLevelCommaIndexes = (serializedJson: string): number[] => {
+  const commaIndexes: number[] = [];
+  let inString = false;
+  let curlyDepth = 0;
+  let squareDepth = 0;
+
+  for (let index = 0; index < serializedJson.length; index += 1) {
+    const character = serializedJson[index];
+    if (inString) {
+      if (character === '"' && isUnescapedQuote(serializedJson, index)) {
+        inString = false;
+      }
+      continue;
+    }
+    if (character === '"') {
+      inString = true;
+      continue;
+    }
+    if (character === '{') curlyDepth += 1;
+    else if (character === '}') curlyDepth -= 1;
+    else if (character === '[') squareDepth += 1;
+    else if (character === ']') squareDepth -= 1;
+    else if (character === ',' && curlyDepth === 0 && squareDepth === 0) {
+      commaIndexes.push(index);
+    }
+  }
+
+  return commaIndexes;
+};
+
 const getPartsOfArrayContent = (
   serializedJson: string,
   offset = 0,
   jsonPath: string,
 ): SyntaxPart[] => {
-  const endOfLineMatch: RegExpResult = {
-    index: serializedJson.length,
-    match: '',
-    groups: [],
-  };
-  const commaOrEndOfLineMatches = [
-    ...getFindResultsByGlobalRegExp(serializedJson, regexCommaOrEndOfLine),
-    endOfLineMatch,
+  // The final index keeps the historical trailing comma part at the end of
+  // the array content (it sits on the closing bracket in the full document).
+  const separatorIndexes = [
+    ...getTopLevelCommaIndexes(serializedJson),
+    serializedJson.length,
   ];
 
   let arrayValues: { index: number; length: number }[] = [];
   let syntaxParts: SyntaxPart[] = [];
   let arrayPayloadIndex = 0;
 
-  commaOrEndOfLineMatches.forEach((match: RegExpResult) => {
-    const length = match.index - arrayPayloadIndex;
-    const payload = serializedJson.substr(arrayPayloadIndex, length);
-
-    const stringMatches = getFindResultsByGlobalRegExp(payload, regexString);
-    let filteredPayload = payload;
-
-    // Replace content of strings with placeholders to avoid counting brackets inside them
-    stringMatches.forEach((stringMatch) => {
-      const stringContent = stringMatch.match;
-      const placeholder = '_'.repeat(stringContent.length);
-      filteredPayload = filteredPayload.replace(stringContent, placeholder);
-    });
-
-    const countOpenCurlyBracketsInPayload = getFindResultsByGlobalRegExp(
-      filteredPayload,
-      /\{/g,
-    ).length;
-    const countClosedCurlyBracketsInPayload = getFindResultsByGlobalRegExp(
-      filteredPayload,
-      /\}/g,
-    ).length;
-    const countOpenSquaredBracketsInPayload = getFindResultsByGlobalRegExp(
-      filteredPayload,
-      /\[/g,
-    ).length;
-    const countClosedSquaredBracketsInPayload = getFindResultsByGlobalRegExp(
-      filteredPayload,
-      /\]/g,
-    ).length;
-    const openCurlyBrackets =
-      countOpenCurlyBracketsInPayload - countClosedCurlyBracketsInPayload;
-    const openSquareBrackets =
-      countOpenSquaredBracketsInPayload - countClosedSquaredBracketsInPayload;
-
-    if (openCurlyBrackets === 0 && openSquareBrackets === 0) {
-      const arrayValue = { index: arrayPayloadIndex, length };
-      arrayValues = [...arrayValues, arrayValue];
-      const syntaxPartComma: SyntaxPart = {
-        type: 'arrayComma',
-        match: ',',
-        length: 1,
-        index: offset + match.index,
-        jsonPath,
-      };
-      syntaxParts = [...syntaxParts, syntaxPartComma];
-      arrayPayloadIndex = match.index + 1;
-    }
+  separatorIndexes.forEach((separatorIndex) => {
+    const length = separatorIndex - arrayPayloadIndex;
+    arrayValues = [...arrayValues, { index: arrayPayloadIndex, length }];
+    const syntaxPartComma: SyntaxPart = {
+      type: 'arrayComma',
+      match: ',',
+      length: 1,
+      index: offset + separatorIndex,
+      jsonPath,
+    };
+    syntaxParts = [...syntaxParts, syntaxPartComma];
+    arrayPayloadIndex = separatorIndex + 1;
   });
 
   const partsFromArrayValues: SyntaxPart[] = arrayValues.reduce(
