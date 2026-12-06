@@ -3534,3 +3534,24 @@
   homepage: 'https://github.com/clairey-zx81/json-model'
   supportedDialects:
     draft: ['2020-12']
+- name: 'arlington-pdf-json-schema'
+  description: 'Compiles ISO 32000-2 Arlington PDF DOM TSV grammars into JSON Schema Draft 2020-12, with a zero-dependency Draft 2020-12 validator (RFC 6901 flag/basic output) and Draft-04/07 migrator.'
+  toolingTypes: ['model-to-schema', 'validator', 'util-draft-migration', 'linter']
+  languages: ['JavaScript', 'TypeScript']
+  environments: ['Web (Online)', 'Command Line']
+  creators:
+    - name: 'Islam Ayoub'
+      username: 'utilvo'
+      platform: 'github'
+  maintainers:
+    - name: 'Islam Ayoub'
+      username: 'utilvo'
+      platform: 'github'
+  license: 'MIT'
+  source: 'https://github.com/utilvo/arlington-pdf-json-schema'
+  homepage: 'https://utilvo.github.io/arlington-pdf-json-schema/'
+  supportedDialects:
+    draft: ['7', '2020-12']
+  toolingListingNotes: 'Zero-dependency ESM library, CLI, and browser studio translating ISO 32000-2 Arlington PDF TSV specifications into Draft 2020-12 schemas with §12.4 flag and basic output formats.'
+  lastUpdated: '2026-11-28'
+  status: 'active'
