@@ -135,7 +135,7 @@ Previously to Draft 2019-09, ``dependentRequired`` and
 
 The `dependentSchemas` keyword conditionally applies a [subschema](../../learn/glossary#subschema) when a
 given property is present. This schema is applied in the same way
-[allOf](../../understanding-json-schema/reference/combining#allof) applies schemas. Nothing is merged or extended. Both
+[allOf](../../understanding-json-schema/reference/combining#allOf) applies schemas. Nothing is merged or extended. Both
 schemas apply independently.
 
 For example, here is another way to write the above:
