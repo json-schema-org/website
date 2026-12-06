@@ -2,7 +2,7 @@ import moment from 'moment-timezone';
 
 export async function fetchRemoteICalFile(url: string): Promise<string | null> {
   try {
-    const response = await fetch(url, { method: 'GET' });
+    const response = await fetch(url, { method: 'GET', mode: 'no-cors' });
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
