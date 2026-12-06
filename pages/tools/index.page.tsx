@@ -128,7 +128,8 @@ export default function ToolingPage({
   const { pinnedRef, top, covered, scrollMargin } =
     usePinnedOffsets<HTMLDivElement>();
   useScrollToHash(covered);
-  const { transform, setTransform, resetTransform } = useToolsTransform();
+  const { transform, setTransform, resetTransform, ready } =
+    useToolsTransform();
   const { index: bowtieIndex, isLoading: isBowtieLoading } = useBowtieIndex();
 
   // Bowtie results are shown for the selected dialect: the newest of them, if
@@ -339,7 +340,7 @@ export default function ToolingPage({
           <div
             ref={pinnedRef}
             style={{ top }}
-            className='mt-6 mb-6 lg:sticky z-[100] lg:pt-3 lg:pb-3 bg-white dark:bg-slate-800 lg:border-b border-gray-200 dark:border-slate-700'
+            className={`mt-6 mb-6 lg:sticky z-[100] lg:pt-3 lg:pb-3 bg-white dark:bg-slate-800 lg:border-b border-gray-200 dark:border-slate-700 ${ready ? '' : 'invisible'}`}
             data-test='tools-pinned'
           >
             <div>
@@ -410,41 +411,43 @@ export default function ToolingPage({
             )}
           </div>
 
-          {groups.length === 0 && (
-            <ToolingTable
-              tools={tools}
-              transform={transform}
-              setTransform={setTransform}
-              getBowtieInfo={getListedBowtieInfo}
-            />
-          )}
-
-          {groups.map(({ group, tools: groupedTools }) => (
-            <section
-              key={group ?? 'all'}
-              id={group === null ? undefined : groupId(group)}
-              className='mb-10'
-              style={{ scrollMarginTop: scrollMargin + 8 }}
-              data-test='tools-group'
-            >
-              {group !== null && (
-                <div className='mb-4 px-4 w-full bg-gray-100 dark:bg-slate-900 flex items-baseline gap-3'>
-                  <Headline2>{groupLabel(group)}</Headline2>
-                  <span className='text-sm text-slate-500 dark:text-slate-400'>
-                    {groupedTools.length}{' '}
-                    {groupedTools.length === 1 ? 'tool' : 'tools'}
-                  </span>
-                </div>
-              )}
+          <div className={ready ? '' : 'invisible'}>
+            {groups.length === 0 && (
               <ToolingTable
-                tools={groupedTools}
+                tools={tools}
                 transform={transform}
                 setTransform={setTransform}
                 getBowtieInfo={getListedBowtieInfo}
-                isBowtieLoading={isBowtieLoading}
               />
-            </section>
-          ))}
+            )}
+
+            {groups.map(({ group, tools: groupedTools }) => (
+              <section
+                key={group ?? 'all'}
+                id={group === null ? undefined : groupId(group)}
+                className='mb-10'
+                style={{ scrollMarginTop: scrollMargin + 8 }}
+                data-test='tools-group'
+              >
+                {group !== null && (
+                  <div className='mb-4 px-4 w-full bg-gray-100 dark:bg-slate-900 flex items-baseline gap-3'>
+                    <Headline2>{groupLabel(group)}</Headline2>
+                    <span className='text-sm text-slate-500 dark:text-slate-400'>
+                      {groupedTools.length}{' '}
+                      {groupedTools.length === 1 ? 'tool' : 'tools'}
+                    </span>
+                  </div>
+                )}
+                <ToolingTable
+                  tools={groupedTools}
+                  transform={transform}
+                  setTransform={setTransform}
+                  getBowtieInfo={getListedBowtieInfo}
+                  isBowtieLoading={isBowtieLoading}
+                />
+              </section>
+            ))}
+          </div>
 
           <DocsHelp fileRenderType='tsx' />
         </main>
