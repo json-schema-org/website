@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   atomOneDark,
   atomOneLight,
@@ -12,16 +12,17 @@ import { ChevronDown } from 'lucide-react';
 
 async function fetchData() {
   const response = await fetch('/data/getting-started-examples.json');
-  const data = await response.json();
+  const data: SchemaOption[] = await response.json();
 
-  const defaultSchemaData = data.find((data: any) => data.default === true);
+  const defaultSchemaData =
+    data.find((item) => item.default === true) || data[0];
 
   const schemaResp = await fetch(defaultSchemaData.file);
   const schemaData = await schemaResp.json();
 
-  const defaultInstanceData = defaultSchemaData.instances.find(
-    (instance: any) => instance.default === true,
-  );
+  const defaultInstanceData =
+    defaultSchemaData.instances.find((instance) => instance.default === true) ||
+    defaultSchemaData.instances[0];
 
   const instanceResp = await fetch(defaultInstanceData.file);
   const instanceData = await instanceResp.json();
@@ -30,25 +31,35 @@ async function fetchData() {
     data,
     schemaData,
     instanceData,
+    defaultSchemaFile: defaultSchemaData.file,
+    defaultInstanceFile: defaultInstanceData.file,
     initialInstance: defaultSchemaData.instances,
-    initialDetails: [defaultInstanceData.details, defaultInstanceData.valid],
+    initialDetails: [
+      defaultInstanceData.details,
+      defaultInstanceData.valid,
+    ] as [string, boolean],
   };
 }
 
 interface SchemaOption {
+  name: string;
+  default?: boolean;
   file: string;
   instances: InstanceOption[];
 }
 
 interface InstanceOption {
+  name: string;
+  default?: boolean;
   file: string;
   details: string;
-  valid: string;
+  valid: boolean;
 }
 
 const GettingStarted = () => {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     fetchData()
@@ -57,10 +68,14 @@ const GettingStarted = () => {
           data,
           schemaData,
           instanceData,
+          defaultSchemaFile,
+          defaultInstanceFile,
           initialInstance,
           initialDetails,
         }) => {
           setOptions(data);
+          setSelectedSchemaFile(defaultSchemaFile);
+          setSelectedInstanceFile(defaultInstanceFile);
           setFetchedSchema(schemaData);
           setFetchedInstance(instanceData);
           setInstances(initialInstance);
@@ -73,48 +88,77 @@ const GettingStarted = () => {
 
   const [options, setOptions] = useState<SchemaOption[]>([]);
   const [instances, setInstances] = useState<InstanceOption[]>([]);
-  const [details, setDetails] = useState<string[]>(['', '']);
-  const [fetchedSchema, setFetchedSchema] = useState();
-  const [fetchedInstance, setFetchedInstance] = useState();
+  const [selectedSchemaFile, setSelectedSchemaFile] = useState('');
+  const [selectedInstanceFile, setSelectedInstanceFile] = useState('');
+  const [details, setDetails] = useState<[string, boolean]>(['', false]);
+  const [fetchedSchema, setFetchedSchema] = useState<unknown>();
+  const [fetchedInstance, setFetchedInstance] = useState<unknown>();
 
   const handleSchemaChange = async (
     e: React.ChangeEvent<HTMLSelectElement>,
   ) => {
-    const selectedSchema = options.find(
-      (schema) => schema.file === e.target.value,
-    );
+    const schemaFile = e.target.value;
+    setSelectedSchemaFile(schemaFile);
+    const requestId = ++requestIdRef.current;
+
+    const selectedSchema = options.find((schema) => schema.file === schemaFile);
 
     if (selectedSchema) {
-      const schemaResponse = await fetch(e.target.value);
+      const schemaResponse = await fetch(schemaFile);
       const schData = await schemaResponse.json();
+      if (requestId !== requestIdRef.current) return;
+
+      const defaultInstance =
+        selectedSchema.instances.find(
+          (instance) => instance.default === true,
+        ) || selectedSchema.instances[0];
 
       setFetchedSchema(schData);
       setInstances(selectedSchema.instances);
 
-      const instResp = await fetch(selectedSchema.instances[0].file);
-      const instData = await instResp.json();
-      setFetchedInstance(instData);
+      if (defaultInstance) {
+        setSelectedInstanceFile(defaultInstance.file);
+        const instResp = await fetch(defaultInstance.file);
+        const instData = await instResp.json();
+        if (requestId !== requestIdRef.current) return;
+
+        setFetchedInstance(instData);
+        setDetails([defaultInstance.details, defaultInstance.valid]);
+      } else {
+        setSelectedInstanceFile('');
+        setFetchedInstance(undefined);
+        setDetails(['', false]);
+      }
     } else {
       setInstances([]);
-      setFetchedSchema(null!);
+      setSelectedInstanceFile('');
+      setFetchedSchema(undefined);
+      setFetchedInstance(undefined);
+      setDetails(['', false]);
     }
   };
 
   const handleInstanceChange = async (
     e: React.ChangeEvent<HTMLSelectElement>,
   ) => {
+    const instanceFile = e.target.value;
+    setSelectedInstanceFile(instanceFile);
+    const requestId = ++requestIdRef.current;
+
     const selectedInstance = instances.find(
-      (instance) => instance.file === e.target.value,
-    ) as InstanceOption;
+      (instance) => instance.file === instanceFile,
+    );
 
     if (selectedInstance) {
-      const instanceResponse = await fetch(e.target.value);
+      const instanceResponse = await fetch(instanceFile);
       const instanceData = await instanceResponse.json();
+      if (requestId !== requestIdRef.current) return;
 
       setFetchedInstance(instanceData);
       setDetails([selectedInstance.details, selectedInstance.valid]);
     } else {
       setFetchedInstance(undefined);
+      setDetails(['', false]);
     }
   };
 
@@ -155,6 +199,7 @@ const GettingStarted = () => {
                   name='Select a JSON Schema Validator'
                   className='p-2 pr-10 border dark:border-slate-300 border-slate-300 dark:bg-slate-900 bg-white text-slate-800 dark:text-white rounded-md max-sm:text-[12px] appearance-none'
                   id='Examples'
+                  value={selectedSchemaFile}
                   onChange={handleSchemaChange}
                 >
                   {options.map((option: any, id: number) => (
@@ -204,7 +249,9 @@ const GettingStarted = () => {
                 className: 'mr-8',
               }}
             >
-              {JSON.stringify(fetchedSchema, null, 2)}
+              {fetchedSchema !== undefined
+                ? JSON.stringify(fetchedSchema, null, 2)
+                : ''}
             </Highlight>
           </div>
         </div>
@@ -222,6 +269,7 @@ const GettingStarted = () => {
               <div className='relative inline-block'>
                 <select
                   className='p-2 pr-10 border dark:border-slate-300 border-slate-300 dark:bg-slate-900 bg-white text-slate-800 dark:text-white rounded-md max-sm:text-[12px] appearance-none'
+                  value={selectedInstanceFile}
                   onChange={handleInstanceChange}
                 >
                   {instances.map((instance: any, id: number) => (
@@ -271,7 +319,9 @@ const GettingStarted = () => {
                 className: 'mr-8',
               }}
             >
-              {JSON.stringify(fetchedInstance, null, 2)}
+              {fetchedInstance !== undefined
+                ? JSON.stringify(fetchedInstance, null, 2)
+                : ''}
             </Highlight>
           </div>
 
