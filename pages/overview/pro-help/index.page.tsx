@@ -1,7 +1,7 @@
 import React from 'react';
 import fs from 'fs';
 import { getLayout } from '~/components/Sidebar';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import { Headline1 } from '~/components/Headlines';
 import { SectionContext } from '~/context';
 import { DocsHelp } from '~/components/DocsHelp';
@@ -51,9 +51,10 @@ export default function ProHelp({ contractorData }: ProHelpPageProps) {
 
   return (
     <SectionContext.Provider value='docs'>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags
+        title={newTitle}
+        description='Whether you need training, personalized advice, or custom JSON Schema solutions, members of the JSON Schema community offer pro services.'
+      />
       <div
         className='max-w-screen-xl block lg:px-8 mx-auto w-full pt-0 mt-0'
         data-testid='pro-help'

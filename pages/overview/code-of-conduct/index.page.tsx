@@ -1,7 +1,7 @@
 import React from 'react';
 import { getLayout } from '~/components/Sidebar';
 import fs from 'fs';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import matter from 'gray-matter';
 import StyledMarkdown from '~/components/StyledMarkdown';
 import { SectionContext } from '~/context';
@@ -33,9 +33,7 @@ export default function Content({
     'https://github.com/json-schema-org/.github/blob/main/CODE_OF_CONDUCT.md';
   return (
     <SectionContext.Provider value='docs'>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags title={newTitle} markdown={blocks[0]} />
       <StyledMarkdown markdown={blocks[0]} />
       <NextPrevButton
         prevLabel='Similar-Technologies'

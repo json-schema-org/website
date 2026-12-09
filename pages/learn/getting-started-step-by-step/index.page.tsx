@@ -2,7 +2,7 @@ import React from 'react';
 import fs from 'fs';
 
 import { getLayout } from '~/components/Sidebar';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import { Headline1 } from '~/components/Headlines';
 import matter from 'gray-matter';
 import StyledMarkdown from '~/components/StyledMarkdown';
@@ -40,9 +40,7 @@ export default function StyledValidator({
   const fileRenderType = 'tsx';
   return (
     <SectionContext.Provider value='docs'>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags title={newTitle} markdown={blocks[0]} />
       <Headline1>{newTitle}</Headline1>
       <StyledMarkdown markdown={blocks[0]} />
       <GettingStarted />

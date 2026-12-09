@@ -1,5 +1,6 @@
 import React from 'react';
 import { getLayout } from '~/components/Sidebar';
+import MetaTags from '~/components/MetaTags';
 import fs from 'fs';
 import matter from 'gray-matter';
 import StyledMarkdown from '~/components/StyledMarkdown';
@@ -27,6 +28,7 @@ export default function ContentExample({
   const fileRenderType = '_indexmd';
   return (
     <SectionContext.Provider value='docs'>
+      <MetaTags title='JSON Schema - For Implementers' markdown={blocks[0]} />
       <StyledMarkdown markdown={blocks[0]} />
       <section className='my-10'>
         <div className='grid grid-cols-1 md:grid-cols-2 gap-4 w-12/12 md:w-11/12 lg:w-10/12 xl:w-10/12 m-auto'>

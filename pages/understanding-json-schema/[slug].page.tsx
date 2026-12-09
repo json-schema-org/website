@@ -1,5 +1,5 @@
 import React from 'react';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import StyledMarkdown from '~/components/StyledMarkdown';
 import { getLayout } from '~/components/Sidebar';
 import getStaticMarkdownPaths from '~/lib/getStaticMarkdownPaths';
@@ -27,9 +27,11 @@ export default function StaticMarkdownPage({
   const newTitle = 'JSON Schema - ' + frontmatter.title;
   return (
     <SectionContext.Provider value={frontmatter.section || null}>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags
+        title={newTitle}
+        description={frontmatter.description}
+        markdown={content}
+      />
       <Headline1>{frontmatter.title || 'NO TITLE!'}</Headline1>
       <StyledMarkdown markdown={content} />
       <NextPrevButton

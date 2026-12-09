@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import MetaTags from '~/components/MetaTags';
 import { getLayout } from '../components/SiteLayout';
 import { DocSearch } from '@docsearch/react';
 import fs from 'fs';
@@ -163,6 +164,10 @@ const Home = (props: any) => {
   );
   return (
     <div>
+      <MetaTags
+        title='JSON Schema'
+        description='JSON Schema enables the confident and reliable use of the JSON data format.'
+      />
       <div className='flex flex-col items-center'>
         {/* Hero  */}
         <section className='bg-[linear-gradient(72.68deg,_#002CC4_28.97%,_#5468FF_145.47%)] clip-bottom w-full dark:bg-[linear-gradient(72.68deg,_#002C34_28.97%,_#5468FF_145.47%)]'>
