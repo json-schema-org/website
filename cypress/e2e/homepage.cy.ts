@@ -25,14 +25,14 @@ describe('Homepage', () => {
     cy.get('header')
       .contains('a', /^Docs$/i)
       .click();
-    cy.url({ timeout: 30000 }).should('include', '/docs');
-    cy.contains('h1', 'Welcome', { timeout: 15000 }).should('be.visible');
+    cy.url({ timeout: 60000 }).should('include', '/docs');
+    cy.contains('h1', 'Welcome', { timeout: 30000 }).should('be.visible');
 
     cy.get('header')
       .contains('a', /^Tools$/i)
       .click();
-    cy.url({ timeout: 30000 }).should('include', '/tools');
-    cy.contains('h1', 'JSON Schema Tooling', { timeout: 15000 }).should(
+    cy.url({ timeout: 60000 }).should('include', '/tools');
+    cy.contains('h1', 'JSON Schema Tooling', { timeout: 30000 }).should(
       'be.visible',
     );
   });

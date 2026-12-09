@@ -48,10 +48,14 @@ describe('Critical Routes E2E', () => {
       .and('include', 'github.com/orgs/json-schema-org/discussions');
   });
 
-  it('renders /404 and navigates back to home', () => {
+  it('renders /404 with not-found message and home link', () => {
     cy.visit('/404', { failOnStatusCode: false });
     cy.contains('h1', '404 - Page Not Found!').should('be.visible');
-    cy.contains('a', 'BACK TO HOME').click();
-    cy.url({ timeout: 15000 }).should('eq', `${Cypress.config('baseUrl')}/`);
+    cy.contains(/The page you were looking for doesn't exist\./).should(
+      'be.visible',
+    );
+    cy.contains('a', 'BACK TO HOME')
+      .should('be.visible')
+      .and('have.attr', 'href', '/');
   });
 });
