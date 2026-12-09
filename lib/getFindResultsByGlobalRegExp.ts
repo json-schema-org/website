@@ -70,6 +70,9 @@ export default function getFindResultsByGlobalRegExp(
   );
   while ((regexResult = regex.exec(text)) !== null) {
     const fullMatchText = regexResult[0];
+    if (fullMatchText.length === 0) {
+      regex.lastIndex++;
+    }
     let groupOffset: number = regexResult.index;
     const groups: RegExpGroupResult[] = [];
     let groupsByMatch: Map<string, string[]> | null = null;
