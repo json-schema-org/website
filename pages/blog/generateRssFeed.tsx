@@ -3,7 +3,26 @@ import { Feed, Author, Item } from 'feed';
 
 const SITE_URL = 'https://json-schema.org';
 
-export default async function generateRssFeed(blogPosts: any) {
+type BlogPostAuthor = {
+  name: string;
+  twitter?: string;
+};
+
+type BlogPostFrontmatter = {
+  title?: string;
+  date?: string;
+  excerpt?: string;
+  cover?: string;
+  type?: string;
+  authors?: BlogPostAuthor[];
+};
+
+type BlogPost = {
+  slug: string;
+  frontmatter: BlogPostFrontmatter;
+};
+
+export default async function generateRssFeed(blogPosts: BlogPost[]) {
   const today = new Date();
   const feed = new Feed({
     title: 'JSON Schema Blog RSS Feed',
@@ -24,42 +43,44 @@ export default async function generateRssFeed(blogPosts: any) {
   });
 
   const sortedPosts = [...blogPosts].sort(
-    (a: any, b: any) =>
-      new Date(b.frontmatter.date).getTime() -
-      new Date(a.frontmatter.date).getTime(),
+    (a, b) =>
+      new Date(b.frontmatter.date ?? '').getTime() -
+      new Date(a.frontmatter.date ?? '').getTime(),
   );
 
-  sortedPosts.forEach((post: any) => {
-    const authors: Author[] = post.frontmatter.authors.map(
-      (author: any): Author => {
-        const link = author.twitter
-          ? `https://x.com/${author.twitter}`
-          : undefined;
-        return {
-          name: author.name,
-          link,
-        };
-      },
-    );
+  sortedPosts.forEach((post) => {
+    const authors: Author[] = (post.frontmatter.authors ?? []).map((author) => {
+      const link = author.twitter
+        ? `https://x.com/${author.twitter}`
+        : undefined;
+      return {
+        name: author.name,
+        link,
+      };
+    });
 
     const url = `${SITE_URL}/blog/posts/${post.slug}`;
+    const type = post.frontmatter.type;
+    const cover = post.frontmatter.cover ?? '';
+    const published = new Date(post.frontmatter.date ?? '');
     const item: Item = {
-      title: post.frontmatter.title,
+      title: post.frontmatter.title ?? '',
       id: url,
       link: url,
-      description: post.frontmatter.excerpt as string,
-      author: authors,
-      date: new Date(post.frontmatter.date),
+      description: post.frontmatter.excerpt,
+      // feed's JSON renderer throws when author is an empty array.
+      author: authors.length > 0 ? authors : undefined,
+      date: published,
       image: {
-        url: `${SITE_URL}${post.frontmatter.cover}`,
+        url: `${SITE_URL}${cover}`,
       },
-      category: post.frontmatter.type,
+      category: type ? [{ name: type, term: type }] : undefined,
       enclosure: {
-        url: `${SITE_URL}${post.frontmatter.cover}`,
+        url: `${SITE_URL}${cover}`,
         type: 'image',
         length: 15026,
       },
-      published: new Date(post.frontmatter.date),
+      published,
     };
     feed.addItem(item);
   });
