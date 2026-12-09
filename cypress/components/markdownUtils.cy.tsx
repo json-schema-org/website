@@ -1,5 +1,5 @@
 import React from 'react';
-import { checkHasContent } from '~/lib/markdownUtils';
+import { checkHasContent, transformMarkdownLinks } from '~/lib/markdownUtils';
 
 describe('checkHasContent', () => {
   it('returns false for null or undefined', () => {
@@ -50,5 +50,34 @@ describe('checkHasContent', () => {
       </div>
     );
     expect(checkHasContent(nestedEmpty)).to.be.false;
+  });
+});
+
+describe('transformMarkdownLinks', () => {
+  it('transforms full reference-style links', () => {
+    const md =
+      'See [JSON Schema][js] for details.\n\n[js]: https://json-schema.org/';
+    expect(transformMarkdownLinks(md).trim()).to.equal(
+      'See [JSON Schema](https://json-schema.org/) for details.',
+    );
+  });
+
+  it('transforms collapsed reference-style links ([text][])', () => {
+    const md = 'Test via [vitest][].\n\n[Vitest]: https://vitest.dev/';
+    expect(transformMarkdownLinks(md).trim()).to.equal(
+      'Test via [vitest](https://vitest.dev/).',
+    );
+  });
+
+  it('trims trailing whitespace/CR from link definitions', () => {
+    const md = 'Read [spec][].\r\n\r\n[spec]: https://json-schema.org/  \r\n';
+    expect(transformMarkdownLinks(md).trim()).to.equal(
+      'Read [spec](https://json-schema.org/).',
+    );
+  });
+
+  it('leaves unmatched reference links unchanged', () => {
+    const md = 'Unknown [missing][] link.';
+    expect(transformMarkdownLinks(md)).to.equal('Unknown [missing][] link.');
   });
 });
