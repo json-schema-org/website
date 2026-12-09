@@ -16,6 +16,10 @@ import {
 } from '~/components/Headlines';
 import classnames from 'classnames';
 import { checkHasContent } from '~/lib/markdownUtils';
+import {
+  createSafeMarkdownElement,
+  isAllowedMarkdownHref,
+} from '~/lib/markdownSafety';
 import { TableOfContent } from '~/components/TableOfContentMarkdown';
 
 interface StyledMarkdownBlockProps {
@@ -28,6 +32,7 @@ export const StyledMarkdownBlock = ({ markdown }: StyledMarkdownBlockProps) => {
       <Markdown
         options={{
           forceBlock: true,
+          createElement: createSafeMarkdownElement,
           overrides: {
             h1: { component: Headline1 },
             h2: { component: Headline2 },
@@ -65,7 +70,7 @@ export const StyledMarkdownBlock = ({ markdown }: StyledMarkdownBlockProps) => {
 
             a: {
               component: ({ children, href, title, className }) => {
-                if (!href) return children;
+                if (!isAllowedMarkdownHref(href)) return children;
 
                 // Check if the existing className starts with 'plausible-event-name'
                 const additionalClass =
