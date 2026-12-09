@@ -82,7 +82,7 @@ export default function ToolingDetailModal({
           <div className='min-w-0 flex-1'>
             <h2
               id='tool-detail-title'
-              className='text-h4 font-bold flex flex-wrap items-center gap-x-2 min-w-0'
+              className='text-h4 font-bold flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0'
             >
               <span className='min-w-0 break-words'>{tool.name}</span>
               {tool.status === 'obsolete' && (

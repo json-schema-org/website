@@ -1,6 +1,9 @@
 import React from 'react';
 import ToolingDetailModal from '../../pages/tools/components/ToolingDetailModal';
-import type { JSONSchemaTool } from '../../pages/tools/JSONSchemaTool';
+import type {
+  BowtieData,
+  JSONSchemaTool,
+} from '../../pages/tools/JSONSchemaTool';
 
 const longDescription =
   '@adobe/jsonschema2md provides scripts to turn JSON Schema files into readable Markdown documentation, ready for consumption on GitHub or processed using Jekyll or other static site generators. Supports JSON Schema 2019-09 (partial).';
@@ -61,7 +64,10 @@ const overlaps = (a: DOMRect, b: DOMRect) =>
     a.top >= b.bottom - 1
   );
 
-const mountModal = (tool: JSONSchemaTool = adobeTool) => {
+const mountModal = (
+  tool: JSONSchemaTool = adobeTool,
+  props: Partial<React.ComponentProps<typeof ToolingDetailModal>> = {},
+) => {
   const onClose = cy.spy().as('onClose');
   cy.mount(
     <div>
@@ -71,7 +77,7 @@ const mountModal = (tool: JSONSchemaTool = adobeTool) => {
       >
         Navbar
       </header>
-      <ToolingDetailModal tool={tool} onClose={onClose} />
+      <ToolingDetailModal tool={tool} onClose={onClose} {...props} />
     </div>,
   );
 };
@@ -171,6 +177,12 @@ describe('ToolingDetailModal', () => {
     cy.get('button[aria-label="Close"]').focus();
     cy.document().then((doc) => {
       doc.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      );
+    });
+    cy.get('@onClose').should('not.have.been.called');
+    cy.document().then((doc) => {
+      doc.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
       );
     });
@@ -209,5 +221,146 @@ describe('ToolingDetailModal', () => {
     );
     expectTextClearOfCloseButton('#tool-detail-title');
     expectTextClearOfCloseButton('#tool-detail-title + p');
+  });
+
+  it('gives a wrapped obsolete tag vertical space beside the title', () => {
+    cy.viewport(320, 800);
+    mountModal(obsoleteTool);
+    cy.get('#tool-detail-title').should('have.class', 'gap-y-1');
+  });
+
+  it('shows optional tool details and bowtie badges', () => {
+    cy.viewport(375, 812);
+    cy.intercept('GET', /img\.shields\.io\/endpoint/, (req) => {
+      const target = decodeURIComponent(
+        new URL(req.url).searchParams.get('url') || '',
+      );
+      if (target.includes('network-error')) {
+        req.reply({ forceNetworkError: true });
+      } else if (target.includes('error-badge')) {
+        req.reply({ statusCode: 502, body: 'unavailable' });
+      } else {
+        req.reply({ statusCode: 200, body: 'ok', delay: 200 });
+      }
+    });
+
+    const detailedTool: JSONSchemaTool = {
+      ...adobeTool,
+      homepage: 'https://example.com/jsonschema2md',
+      compliance: {
+        config: {
+          docs: 'https://example.com/compliance',
+          instructions: 'Enable the compliance flag.',
+        },
+      },
+      creators: [
+        { name: 'Ada Lovelace', username: 'ada', platform: 'github' },
+        { username: 'anonymous', platform: 'gitlab' },
+        { name: 'No Handle' },
+      ],
+      maintainers: [
+        { name: 'Grace Hopper', username: 'grace', platform: 'github' },
+        { username: 'unnamed', platform: 'github' },
+        { name: 'Local Only' },
+      ],
+      supportedDialects: {
+        draft: ['2019-09', '2020-12'],
+        additional: [
+          {
+            name: 'OpenAPI 3.1',
+            source: 'https://example.com/openapi',
+          },
+        ],
+      },
+      environments: ['node', 'browser'],
+      dependsOnValidators: ['https://github.com/ajv-validator/ajv'],
+      landscape: { logo: 'json-everything.svg', optOut: true },
+    };
+
+    const bowtieData: BowtieData = {
+      id: 'javascript-ajv',
+      dialects: ['https://json-schema.org/draft/2020-12/schema'],
+      badges_urls: {
+        supported_versions: 'https://bowtie.report/badges/supported.json',
+        compliance: {
+          'draft-2020-12': 'https://bowtie.report/badges/error-badge.json',
+          'draft-07': 'https://bowtie.report/badges/network-error.json',
+        },
+      },
+    };
+
+    mountModal(detailedTool, { bowtieData });
+
+    cy.get('.animate-pulse').should('exist');
+
+    cy.contains('h3', 'Homepage')
+      .parent()
+      .find('a')
+      .should('have.attr', 'href', detailedTool.homepage);
+    cy.contains('h3', 'Compliance')
+      .parent()
+      .should('contain.text', 'Enable the compliance flag.')
+      .find('a')
+      .should('have.attr', 'href', 'https://example.com/compliance');
+    cy.get('[data-testid="styled-markdown"]').should(
+      'have.text',
+      adobeTool.toolingListingNotes,
+    );
+    cy.contains('h3', 'Creators')
+      .parent()
+      .within(() => {
+        cy.contains('li', 'Ada Lovelace')
+          .find('a')
+          .should('have.attr', 'href', 'https://github.com/ada');
+        cy.contains('li', 'N.A.')
+          .find('a')
+          .should('have.attr', 'href', 'https://gitlab.com/anonymous');
+        cy.contains('li', 'No Handle').find('a').should('not.exist');
+      });
+    cy.contains('h3', 'Maintainers')
+      .parent()
+      .within(() => {
+        cy.contains('li', 'Grace Hopper')
+          .find('a')
+          .should('have.attr', 'href', 'https://github.com/grace');
+        cy.contains('li', 'N.A.').should('contain.text', '@unnamed');
+        cy.contains('li', 'Local Only').find('a').should('not.exist');
+      });
+    cy.contains('h3', 'Supported Dialects')
+      .parent()
+      .within(() => {
+        cy.contains('2019-09');
+        cy.contains('2020-12');
+        cy.contains('li', 'OpenAPI 3.1')
+          .find('a')
+          .should('have.attr', 'href', 'https://example.com/openapi');
+      });
+    cy.contains('h3', 'Bowtie Report')
+      .parent()
+      .within(() => {
+        cy.contains('Supported Versions:');
+        cy.contains('Compliance:');
+        cy.contains('a', 'View detailed report').should(
+          'have.attr',
+          'href',
+          'https://bowtie.report/#/implementations/javascript-ajv',
+        );
+      });
+    cy.get('.text-red-500').should('have.length', 2);
+    cy.get('.text-red-500').should('contain', 'Failed to load badge');
+    cy.get('img[alt="Bowtie Badge"]').scrollIntoView();
+    cy.get('img[alt="Bowtie Badge"]').should('be.visible');
+    cy.contains('h3', 'Environments')
+      .parent()
+      .should('contain.text', 'node')
+      .and('contain.text', 'browser');
+    cy.contains('h3', 'Bowtie Identifier')
+      .parent()
+      .should('contain.text', 'javascript-ajv');
+    cy.contains('h3', 'Depends On Validators')
+      .parent()
+      .find('a')
+      .should('have.attr', 'href', 'https://github.com/ajv-validator/ajv');
+    cy.contains('h3', 'Landscape').parent().should('contain.text', 'Yes');
   });
 });
