@@ -3534,3 +3534,26 @@
   homepage: 'https://github.com/clairey-zx81/json-model'
   supportedDialects:
     draft: ['2020-12']
+
+
+- name: 'jsontidy JSON Schema Validator'
+  description: 'Browser-based JSON Schema validator. Paste a schema and a JSON document to see each validation error with its line number and a plain-English explanation. It can also generate a draft 2020-12 schema from sample JSON. Validation runs in the browser. The schema and data are not sent to a server.'
+  toolingTypes: ['validator', 'data-to-schema']
+  environments: ['Web (Online)']
+  dependsOnValidators: ['https://github.com/ajv-validator/ajv']
+  creators:
+  - name: 'John9570'
+    username: 'John9570'
+    platform: 'github'
+  maintainers:
+  - name: 'John9570'
+    username: 'John9570'
+    platform: 'github'
+  license: 'Proprietary'
+  homepage: 'https://www.jsontidy.com/json-schema-validator'
+  supportedDialects:
+    draft: ['7', '2019-09', '2020-12']
+  toolingListingNotes: 'Client-side validation. Can generate a draft 2020-12 schema from sample JSON.'
+  compliance:
+    config:
+      instructions: 'Validation is done by Ajv (draft-07, 2019-09 and 2020-12 builds) with ajv-formats. Limits: $refs to other files or URLs are not loaded, so referenced definitions must be in the same schema ($defs). Draft-06 schemas are checked with draft-07 rules. Draft-04 and older are not supported.'
