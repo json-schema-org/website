@@ -141,7 +141,7 @@ export default function Layout({
             </div>
           </header>
           <div ref={mobileNavRef} style={{ paddingTop: headerHeight }}>
-            {showMobileNav && <MobileNav topOffset={headerHeight} />}
+            {showMobileNav && <MobileNav />}
             {children}
           </div>
           <ScrollButton />
@@ -332,19 +332,51 @@ const MainNavigation = () => {
   );
 };
 
-const MobileNav = ({ topOffset }: { topOffset: number }) => {
+// const MobileNav = ({ topOffset }: { topOffset: number }) => {
+//   const section = useContext(SectionContext);
+
+//   return (
+//     <div
+//       style={{ top: `${topOffset}px` }}
+//       className='flex flex-col lg:hidden shadow-xl justify-end fixed bg-white w-full z-[190] left-0 pl-8 dark:bg-slate-800'
+//     >
+//       <MainNavLink
+//         uri='/specification'
+//         label='Specification'
+//         isActive={section === 'specification'}
+//       />
+//       <MainNavLink
+//         uri='/learn/getting-started-step-by-step'
+//         label='Docs'
+//         isActive={section === 'docs'}
+//       />
+
+//       <MainNavLink
+//         uri='/tools?query=&sortBy=name&sortOrder=ascending&groupBy=toolingTypes&licenses=&languages=&drafts=&toolingTypes=&environments='
+//         label='Tools'
+//         isActive={section === 'tools'}
+//       />
+//       <MainNavLink uri='/blog' label='Blog' isActive={section === 'blog'} />
+//       <MainNavLink
+//         uri='/community'
+//         label='Community'
+//         isActive={section === 'community'}
+//       />
+//     </div>
+//   );
+// };
+
+const MobileNav = () => {
   const section = useContext(SectionContext);
 
   return (
-    <div
-      style={{ top: `${topOffset}px` }}
-      className='flex flex-col lg:hidden shadow-xl justify-end fixed bg-white w-full z-[190] left-0 pl-8 dark:bg-slate-800'
-    >
+    <div className='relative flex flex-col lg:hidden shadow-xl justify-end bg-white w-full pl-8 dark:bg-slate-800'>
       <MainNavLink
         uri='/specification'
         label='Specification'
         isActive={section === 'specification'}
       />
+
       <MainNavLink
         uri='/learn/getting-started-step-by-step'
         label='Docs'
@@ -356,7 +388,9 @@ const MobileNav = ({ topOffset }: { topOffset: number }) => {
         label='Tools'
         isActive={section === 'tools'}
       />
+
       <MainNavLink uri='/blog' label='Blog' isActive={section === 'blog'} />
+
       <MainNavLink
         uri='/community'
         label='Community'
