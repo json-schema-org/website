@@ -140,3 +140,13 @@ export default function dedupeHeadingIds(markdown: string): string {
 
   return lines.join('\n');
 }
+
+// Ids a page's headings actually render with, after duplicate headings are
+// given unique suffixes. Keyword links use this to target a real heading.
+export function listMarkdownHeadingIds(markdown: string): string[] {
+  if (!markdown) return [];
+  const lines = dedupeHeadingIds(markdown).split('\n');
+  return getHeadings(lines)
+    .map((heading) => heading.slug)
+    .filter((slug) => slug !== '');
+}
