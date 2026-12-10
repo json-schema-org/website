@@ -19,7 +19,7 @@ export function transformMarkdownLinks(markdown: string): string {
   markdown = markdown.replace(
     /^\[([^\]]+)\]:\s*(.+)$/gm,
     (_, key: string, value: string) => {
-      linkDefinitions[key.toLowerCase()] = value;
+      linkDefinitions[key.toLowerCase()] = value.trim();
       return '';
     },
   );
@@ -28,7 +28,8 @@ export function transformMarkdownLinks(markdown: string): string {
   return markdown.replace(
     /\[([^\]]+)\]\[([^\]]*)\]/g,
     (_, text: string, id: string) => {
-      const link = linkDefinitions[id.toLowerCase()];
+      const refId = (id.trim() || text).toLowerCase();
+      const link = linkDefinitions[refId];
       if (link) {
         return `[${text}](${link})`;
       }
