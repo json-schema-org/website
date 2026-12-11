@@ -11,16 +11,16 @@ describe('AlgoliaSearch Component', () => {
       .and('have.attr', 'aria-label', 'Search');
 
     cy.get('.DocSearch-Button').then(($btn) => {
-      const clickSpy = cy.spy($btn[0], 'click').as('docSearchClick');
-
-      cy.get('.herobtn').click();
-      cy.wrap(clickSpy).should('have.been.calledOnce');
-
-      cy.get('.herobtn').trigger('keydown', { key: 'Enter' });
-      cy.wrap(clickSpy).should('have.been.calledTwice');
-
-      cy.get('.herobtn').trigger('keydown', { key: ' ' });
-      cy.wrap(clickSpy).should('have.been.calledThrice');
+      cy.stub($btn[0], 'click').as('docSearchClick');
     });
+
+    cy.get('.herobtn').click();
+    cy.get('@docSearchClick').should('have.been.calledOnce');
+
+    cy.get('.herobtn').trigger('keydown', { key: 'Enter' });
+    cy.get('@docSearchClick').should('have.been.calledTwice');
+
+    cy.get('.herobtn').trigger('keydown', { key: ' ' });
+    cy.get('@docSearchClick').should('have.been.calledThrice');
   });
 });
