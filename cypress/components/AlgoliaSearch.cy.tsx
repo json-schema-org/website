@@ -5,8 +5,7 @@ describe('AlgoliaSearch Component', () => {
   it('should render with accessible attributes and trigger DocSearch on click and keyboard events', () => {
     cy.mount(<AlgoliaSearch />);
 
-    const searchBtn = cy.get('.herobtn');
-    searchBtn
+    cy.get('.herobtn')
       .should('have.attr', 'role', 'button')
       .and('have.attr', 'tabindex', '0')
       .and('have.attr', 'aria-label', 'Search');
