@@ -532,44 +532,22 @@ const Logo = () => {
 
 const FaviconHead = () => {
   const [isDarkMode, setIsDarkMode] = React.useState(false);
-  const onUpdate = React.useCallback((matcher: MediaQueryList) => {
-    setIsDarkMode(matcher.matches);
-  }, []);
 
   React.useEffect(() => {
-    const matcher: MediaQueryList = window.matchMedia(
-      '(prefers-color-scheme: dark)',
-    );
+    const matcher = window.matchMedia('(prefers-color-scheme: dark)');
+    const update = () => setIsDarkMode(matcher.matches);
+    matcher.addEventListener('change', update);
+    update();
+    return () => matcher.removeEventListener('change', update);
+  }, []);
 
-    const handleChange = () => onUpdate(matcher);
-
-    matcher.addEventListener('change', handleChange);
-    onUpdate(matcher);
-
-    return () => {
-      matcher.removeEventListener('change', handleChange);
-    };
-  }, [onUpdate]);
-
-  if (isDarkMode) {
-    return (
-      <Head>
-        <link
-          rel='icon'
-          type='image/svg'
-          href='/favicon-white.ico'
-          id='dark-scheme-icon'
-        />
-      </Head>
-    );
-  }
   return (
     <Head>
       <link
         rel='icon'
-        type='image/svg+xml'
-        href='/favicon.ico'
-        id='light-scheme-icon'
+        type='image/x-icon'
+        href={isDarkMode ? '/favicon-white.ico' : '/favicon.ico'}
+        id={isDarkMode ? 'dark-scheme-icon' : 'light-scheme-icon'}
       />
     </Head>
   );
