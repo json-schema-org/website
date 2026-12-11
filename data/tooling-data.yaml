@@ -3537,10 +3537,14 @@
 
 
 - name: Utilize Schema
-  description: 'JSON Schema to TypeScript code generator with support for resolving local, external, and cyclic references. Generates TypeScript types, Zod schemas, and Effect Schema codecs.'
+  description: 'Utilize Schema is a JSON Schema to code generator for TypeScript. One parser and CLI resolve local, external and cyclic $ref links, then emit Zod schemas, Effect Schema codecs or plain TypeScript types from draft-04 through 2020-12.'
   toolingTypes: ['schema-to-types', 'schema-to-code']
   languages: ['TypeScript']
   environments: ['Command Line', 'Node.js', 'Web (Online)']
+  creators:
+    - name: 'Matej Bransky'
+      username: 'MatejBransky'
+      platform: 'github'
   maintainers:
     - name: 'Matej Bransky'
       username: 'MatejBransky'
@@ -3550,5 +3554,13 @@
   homepage: 'https://matejbransky.github.io/utilize-schema/'
   supportedDialects:
     draft: ['1', '2', '3', '4', '6', '7', '2019-09', '2020-12']
-  toolingListingNotes: 'Available as npm packages and through an online playground.'
-  lastUpdated: '2026-12-05'
+  toolingListingNotes: |
+    Published on npm as @utilize/json-schema, @utilize/zod, @utilize/effect and @utilize/typescript. @utilize/json-schema provides the shared parser, linker and CLI runner; the generators are utilize-zod, utilize-effect and utilize-typescript, and @utilize/typescript emits types only with no runtime dependency.
+
+    Try it in the browser playground, which runs all three generators on multi-file schemas with live output and a test-data editor that runs the generated validator.
+
+    @utilize/zod and @utilize/effect pass every draft-04, draft-06 and draft-07 case in the pinned official test suite (revision e2a68a1). Known gaps for 2019-09 and 2020-12 are dynamic/recursive references, full unevaluated* annotation propagation and a few vocabulary/annotation cases.
+
+    @utilize/typescript emits types only and is measured separately with tsc: 192/285 cases on draft-07.
+
+    Compliance details: https://github.com/MatejBransky/utilize-schema/blob/main/docs/conformance.md
