@@ -369,7 +369,7 @@ export default function StaticMarkdownPage({
                           </div>
                         ))}
                       </div>
-                      <div className='text-lg h-[95px] font-semibold overflow-hidden transition-transform duration-300 group-hover:scale-105'>
+                      <div className='text-lg line-clamp-3 font-semibold overflow-hidden transition-transform duration-300 group-hover:scale-105'>
                         {frontmatter.title}
                       </div>
                       <div className='mt-3   text-slate-500 dark:text-slate-300 flex-1 min-h-0'>
@@ -381,12 +381,12 @@ export default function StaticMarkdownPage({
                       </div>
                     </div>
                     <div className='flex flex-row items-center mt-2'>
-                      <div className='flex flex-row pl-2 mr-2'>
+                      <div className='flex flex-row pl-2 mr-2 shrink-0'>
                         {(frontmatter.authors || []).map(
                           (author: Author, index: number) => (
                             <div
                               key={index}
-                              className={`bg-slate-50 rounded-full -ml-3 bg-cover bg-center border-2 border-white ${
+                              className={`bg-slate-50 rounded-full -ml-3 bg-cover bg-center border-2 border-white shrink-0 ${
                                 frontmatter.authors.length > 2
                                   ? 'h-8 w-8'
                                   : 'h-11 w-11'
@@ -399,7 +399,7 @@ export default function StaticMarkdownPage({
                           ),
                         )}
                       </div>
-                      <div className='flex flex-col items-start'>
+                      <div className='flex flex-col items-start min-w-0'>
                         <div className='text-sm font-semibold'>
                           {frontmatter.authors.length > 2 ? (
                             <>
