@@ -1832,9 +1832,10 @@
   lastUpdated: '2024-06-17'
 
 - name: Dashjoin JSON Schema Form
-  description: 'Angular JSON Schema Form Library'
+  description: 'Generates forms from JSON Schema, with a framework-agnostic TypeScript core, an Angular component and optional Angular Material renderers. Supports $ref and $dynamicRef, oneOf/anyOf, if/then/else, dependentSchemas and patternProperties, with conditional fields that update as the user types. Validation is fully standards compliant and checked against the JSON-Schema-Test-Suite.'
   toolingTypes: ['schema-to-web-UI']
-  languages: ['JavaScript']
+  languages: ['TypeScript']
+  dependsOnValidators: ['https://github.com/hyperjump-io/json-schema']
   maintainers:
     - name: 'Andreas Eberhart'
       username: 'aeberhart'
@@ -1843,8 +1844,8 @@
   source: 'https://github.com/dashjoin/json-schema-form'
   homepage: 'https://dashjoin.github.io/'
   supportedDialects:
-    draft: ['6']
-  lastUpdated: '2024-05-14'
+    draft: ['4', '6', '7', '2019-09', '2020-12']
+  lastUpdated: '2026-12-11'
 
 - name: JSON Editor
   description: 'JSON Schema Based Editor'
@@ -2210,11 +2211,13 @@
     draft: ['6', '7']
 
 - name: Dashjoin JSON Schema editor
-  description: 'Graphical online JSON Schema editor for draft-06 (minus oneOf, anyOf, allOf, not). The generated schema can be tested immediately via a form that is driven by it.'
+  description: 'Graphical online editor that builds 2020-12 schemas (types, constraints, formats, nested objects and arrays, required properties). The editor is itself a form generated from JSON Schema, and the generated schema is previewed live as a form.'
   toolingTypes: ['editor']
+  environments: ['Web (Online)']
   homepage: 'https://dashjoin.github.io/#/schema'
+  source: 'https://github.com/dashjoin/json-schema-form'
   supportedDialects:
-    draft: ['6']
+    draft: ['2020-12']
 
 - name: Hackolade Studio
   description: 'Visual JSON Schema editor for draft-04, draft-06, draft-07, 2019-09, 2020-12, as well as data modeling tool for NoSQL databases, storage formats, REST APIs, and JSON in RDBMS. Also converts to and from: different draft specifications, DDL, XSD, Swagger, OpenAPI, YAML, Avro, Parquet, Protobuf, and most of the NoSQL script syntaxes. Includes a GUI for Entity-Relationship Diagrams and a Command-Line Interface.'
