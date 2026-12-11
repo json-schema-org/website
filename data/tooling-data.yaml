@@ -3557,3 +3557,32 @@
   compliance:
     config:
       instructions: 'Validation is done by Ajv (draft-07, 2019-09 and 2020-12 builds) with ajv-formats. Limits: $refs to other files or URLs are not loaded, so referenced definitions must be in the same schema ($defs). Draft-06 schemas are checked with draft-07 rules. Draft-04 and older are not supported.'
+
+
+- name: 'ToolPetal JSON Schema Validator'
+  description: 'Free in-browser JSON Schema validator that validates schemas and instances, reports errors with instance and schema paths, and supports multiple JSON Schema drafts. Validation runs entirely client-side.'
+  toolingTypes: ['validator']
+  languages: ['JavaScript']
+  environments: ['Web (Online)']
+  creators:
+    - name: 'Paul Hatz'
+      username: 'cobra7311'
+      platform: 'github'
+  maintainers:
+    - name: 'Paul Hatz'
+      username: 'cobra7311'
+      platform: 'github'
+  license: 'MIT'
+  source: 'https://github.com/cobra7311/toolpetal'
+  homepage: 'https://toolpetal.com/json-schema-validator'
+  dependsOnValidators:
+    ['https://github.com/hyperjump-io/json-schema']
+  supportedDialects:
+    draft: ['4', '6', '7', '2019-09', '2020-12']
+  bowtie: 'js-hyperjump'
+  compliance:
+    config:
+      docs: 'https://toolpetal.com/json-schema-validator'
+      instructions: 'Uses the js-hyperjump implementation of @hyperjump/json-schema. The implementation is tested against the official JSON-Schema-Test-Suite. Compliance results for Draft 4, 6, 7, 2019-09, and 2020-12 are published on the ToolPetal website.'
+  toolingListingNotes: 'Uses @hyperjump/json-schema 1.18.0. The underlying js-hyperjump implementation is a Bowtie implementation. Remote $ref URLs are not fetched, so they must be bundled into $defs.'
+
