@@ -1792,17 +1792,34 @@
   lastUpdated: '2024-05-23'
 
 - name: AJSF (Angular JSON Schema Form)
-  description: 'Angular JSON Schema Form'
+  description: 'Builds validated Angular forms from a JSON Schema, with Material, Bootstrap and PrimeNG themes'
   toolingTypes: ['schema-to-web-UI']
-  languages: ['JavaScript']
+  languages: ['TypeScript']
   maintainers:
     - name: 'Hamza Hamidi'
       username: 'hamzahamidi'
       platform: 'github'
   license: 'MIT'
-  source: 'https://github.com/hamzahamidi/ajsf'
-  homepage: 'https://hamzahamidi.github.io/ajsf'
-  lastUpdated: '2022-08-27'
+  source: 'https://github.com/texaryn/ajsf'
+  homepage: 'https://texaryn.github.io/ajsf/'
+  supportedDialects:
+    draft: ['4', '6', '7']
+  lastUpdated: '2026-12-13'
+
+- name: Texaryn
+  description: 'Framework-neutral runtime for schema-driven forms, with React, Angular, Vue, Svelte, SolidJS and Web Components bindings'
+  toolingTypes: ['schema-to-web-UI']
+  languages: ['TypeScript']
+  maintainers:
+    - name: 'Hamza Hamidi'
+      username: 'hamzahamidi'
+      platform: 'github'
+  license: 'Apache-2.0'
+  source: 'https://github.com/texaryn/texaryn'
+  homepage: 'https://texaryn.github.io/texaryn/'
+  supportedDialects:
+    draft: ['4', '7', '2019-09', '2020-12']
+  lastUpdated: '2026-12-13'
 
 - name: Stoplight JSON Schema Tree
   toolingTypes: ['schema-to-web-UI']
