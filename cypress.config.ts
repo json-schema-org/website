@@ -1,4 +1,6 @@
 import { defineConfig } from 'cypress';
+import { parseICS } from 'node-ical';
+import { printEventsForNextWeeks } from './lib/calendarUtils';
 
 export default defineConfig({
   component: {
@@ -10,6 +12,11 @@ export default defineConfig({
     setupNodeEvents(on, config) {
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       require('@cypress/code-coverage/task')(on, config);
+      on('task', {
+        expandCalendarFixture({ ics, now }: { ics: string; now: string }) {
+          return printEventsForNextWeeks(parseICS(ics), new Date(now)) ?? [];
+        },
+      });
       return config;
     },
   },
