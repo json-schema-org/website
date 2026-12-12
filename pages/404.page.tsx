@@ -19,6 +19,7 @@ const Logo = () => {
     <Link href='/' className=''>
       <img
         src={imageSrc}
+        alt='JSON Schema homepage'
         className='h-8 lg:h-12 top-12 absolute left-1/2 -translate-x-1/2'
       />
     </Link>
