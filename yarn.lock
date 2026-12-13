@@ -3999,17 +3999,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"axios@npm:^1.7.7":
-  version: 1.7.9
-  resolution: "axios@npm:1.7.9"
-  dependencies:
-    follow-redirects: "npm:^1.15.6"
-    form-data: "npm:^4.0.0"
-    proxy-from-env: "npm:^1.1.0"
-  checksum: 10c0/b7a41e24b59fee5f0f26c1fc844b45b17442832eb3a0fb42dd4f1430eb4abc571fe168e67913e8a1d91c993232bd1d1ab03e20e4d1fee8c6147649b576fc1b0b
-  languageName: node
-  linkType: hard
-
 "axobject-query@npm:^3.2.1":
   version: 3.2.1
   resolution: "axobject-query@npm:3.2.1"
@@ -6434,17 +6423,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"form-data@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "form-data@npm:4.0.0"
-  dependencies:
-    asynckit: "npm:^0.4.0"
-    combined-stream: "npm:^1.0.8"
-    mime-types: "npm:^2.1.12"
-  checksum: 10c0/cb6f3ac49180be03ff07ba3ff125f9eba2ff0b277fb33c7fc47569fc5e616882c5b1c69b9904c4c4187e97dd0419dd03b134174756f296dec62041e6527e2c6e
-  languageName: node
-  linkType: hard
-
 "form-data@npm:^4.0.4":
   version: 4.0.5
   resolution: "form-data@npm:4.0.5"
@@ -7962,10 +7940,11 @@ __metadata:
     lucide-react: "npm:^0.510.0"
     markdown-to-jsx: "npm:^7.7.3"
     moment: "npm:2.30.1"
+    moment-timezone: "npm:^0.6.6"
     next: "npm:14.2.35"
     next-sitemap: "npm:^4.2.3"
     next-themes: "npm:^0.4.4"
-    node-ical: "npm:0.20.1"
+    node-ical: "npm:0.27.7"
     nyc: "npm:^17.1.0"
     postcss: "npm:^8.4.41"
     prettier: "npm:3.6.2"
@@ -8604,12 +8583,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"moment-timezone@npm:^0.5.45":
-  version: 0.5.45
-  resolution: "moment-timezone@npm:0.5.45"
+"moment-timezone@npm:^0.6.6":
+  version: 0.6.6
+  resolution: "moment-timezone@npm:0.6.6"
   dependencies:
     moment: "npm:^2.29.4"
-  checksum: 10c0/7497f23c4b8c875dbf07c03f9a1253f79edaeedc29d5732e36bfd3c5577e25aed1924fbd84cbb713ce1920dbe822be0e21bd487851a7d13907226f289a5e568b
+  checksum: 10c0/f1d5eaebe54221b1a54d0f35112d205da39c87db2f9bf35120815f8f34d72ccad6561510fa17cf31f9349dcd7bae7d21619bf05bfd909609fae69ca1fa5cef5b
   languageName: node
   linkType: hard
 
@@ -8621,9 +8600,9 @@ __metadata:
   linkType: hard
 
 "moment@npm:^2.29.4":
-  version: 2.29.4
-  resolution: "moment@npm:2.29.4"
-  checksum: 10c0/844c6f3ce42862ac9467c8ca4f5e48a00750078682cc5bda1bc0e50cc7ca88e2115a0f932d65a06e4a90e26cb78892be9b3ca3dd6546ca2c4d994cebb787fc2b
+  version: 2.31.0
+  resolution: "moment@npm:2.31.0"
+  checksum: 10c0/3755b186b8ff62c565685ce69dde55bf46003c0329139be5c8dd7845cd567bfd7d02be3a13e379a25acb9e98f6b87136c4776745e440615a4f5ca8dd9a8815b9
   languageName: node
   linkType: hard
 
@@ -8797,15 +8776,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"node-ical@npm:0.20.1":
-  version: 0.20.1
-  resolution: "node-ical@npm:0.20.1"
+"node-ical@npm:0.27.7":
+  version: 0.27.7
+  resolution: "node-ical@npm:0.27.7"
   dependencies:
-    axios: "npm:^1.7.7"
-    moment-timezone: "npm:^0.5.45"
-    rrule: "npm:2.8.1"
-    uuid: "npm:^10.0.0"
-  checksum: 10c0/3e95ece63f0420f96b611913e0134660120bf2e87da8b1afbc73b6db2cbe2ad20d9b76ad912fa80b20923c64f0002869d98edaa53d143aa5989d223ff12ef621
+    rrule-temporal: "npm:^2.2.8"
+    temporal-polyfill: "npm:^1.0.6"
+  checksum: 10c0/3ccb0f741b985340dd4c445d4940cfd2dc18d8a5a0773d292d469a3cd1a59d55009c9e9d58f0dddd6045892bbfeab017d3185588e8e7943bee027db0e35d54a9
   languageName: node
   linkType: hard
 
@@ -10063,12 +10040,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rrule@npm:2.8.1":
-  version: 2.8.1
-  resolution: "rrule@npm:2.8.1"
+"rrule-temporal@npm:^2.2.8":
+  version: 2.3.1
+  resolution: "rrule-temporal@npm:2.3.1"
   dependencies:
-    tslib: "npm:^2.4.0"
-  checksum: 10c0/c9350620bbd57d0cdf99320b576121a2d7ed579fda4ae50891e2779c7dfd6dc7b174b558b6598adefb1f0e053549dc977740e1a265f77dcf0827aaeea60b45e7
+    temporal-spec: "npm:^1.0.0"
+  checksum: 10c0/a9c45b6ae9c61202a9e92cda712042ba098e1cac625c696092a1776927e19a283ff431effc469cb89b7b4de572857495423c3d3c57d24b6e4c7be228decf7e47
   languageName: node
   linkType: hard
 
@@ -10918,6 +10895,30 @@ __metadata:
   languageName: node
   linkType: hard
 
+"temporal-polyfill@npm:^1.0.6":
+  version: 1.0.9
+  resolution: "temporal-polyfill@npm:1.0.9"
+  dependencies:
+    temporal-spec: "npm:1.0.1"
+    temporal-utils: "npm:1.0.5"
+  checksum: 10c0/b654a09fbb8261352bc25d2f08d495eaa0342d8203f1e3e0b57bbc279f4925ba0b8a7a667c4e75dca3a583c65de9cf60897ba1fa694f0a2e939ee8fcbbeffb04
+  languageName: node
+  linkType: hard
+
+"temporal-spec@npm:1.0.1, temporal-spec@npm:^1.0.0":
+  version: 1.0.1
+  resolution: "temporal-spec@npm:1.0.1"
+  checksum: 10c0/99f6bfe4a8e59cd0664d0e97706798a1e10d42b1b682da9b60778a4cb9a23362da01ea3d83a674ef426ed743bbab835e2e3d1acea5d2d4a9eabe33863237b014
+  languageName: node
+  linkType: hard
+
+"temporal-utils@npm:1.0.5":
+  version: 1.0.5
+  resolution: "temporal-utils@npm:1.0.5"
+  checksum: 10c0/55e3158ae3fb28070d1951710a9715fce295b69fee31179e2e85e7b4427b8375bbc91edf37b901b1db505106b82610629f596fb500e4dce531b47d36a03b2acf
+  languageName: node
+  linkType: hard
+
 "terser-webpack-plugin@npm:^5.3.10":
   version: 5.3.10
   resolution: "terser-webpack-plugin@npm:5.3.10"
@@ -11467,15 +11468,6 @@ __metadata:
   version: 1.0.2
   resolution: "util-deprecate@npm:1.0.2"
   checksum: 10c0/41a5bdd214df2f6c3ecf8622745e4a366c4adced864bc3c833739791aeeeb1838119af7daed4ba36428114b5c67dcda034a79c882e97e43c03e66a4dd7389942
-  languageName: node
-  linkType: hard
-
-"uuid@npm:^10.0.0":
-  version: 10.0.0
-  resolution: "uuid@npm:10.0.0"
-  bin:
-    uuid: dist/bin/uuid
-  checksum: 10c0/eab18c27fe4ab9fb9709a5d5f40119b45f2ec8314f8d4cf12ce27e4c6f4ffa4a6321dc7db6c515068fa373c075b49691ba969f0010bf37f44c37ca40cd6bf7fe
   languageName: node
   linkType: hard
 

@@ -37,7 +37,8 @@ export default function StyledValidator({
   content: any;
 }) {
   const newTitle = 'Creating your first schema';
-  const fileRenderType = 'tsx';
+  const fileRenderType = 'https://github.com/json-schema-org/website/blob/main/pages/learn/getting-started-step-by-step/getting-started-step-by-step.md';
+
   return (
     <SectionContext.Provider value='docs'>
       <Head>
