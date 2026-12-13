@@ -518,10 +518,10 @@ const Home = (props: any) => {
                   JSON Schema Community Meetings & Events
                 </h3>
                 <p className='mb-4 dark:text-slate-300'>
-                  We hold monthly Office Hours and Open Community Working
-                  Meetings. Office Hours are every first Tuesday of the month
-                  and by appointment. Open Community Working Meetings are every
-                  third Monday of the month at 12:00 PT.
+                  We hold weekly Office Hours and Open Community Working
+                  Meetings. Office Hours are every Tuesday and by appointment.
+                  Open Community Working Meetings are every third Monday of the
+                  month at 12:00 PT.
                 </p>
                 <div className='flex flex-col'>
                   <a

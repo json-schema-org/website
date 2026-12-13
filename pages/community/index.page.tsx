@@ -240,10 +240,10 @@ export default function CommunityPages(props: any) {
                   data-testid='HomeCard-button'
                 >
                   <h2 className='text-slate-500 text-base tracking-wide dark:text-white mt-10 font-bold text-body-lg tracking-body font-regular'>
-                    We hold monthly Office Hours and weekly Open Community
-                    Working Meetings. Office Hours are every first Tuesday of
-                    the month at 15:00 BST, and by appointment. Open Community
-                    Working Meetings are every Monday at 14:00 PT.
+                    We hold weekly Office Hours and weekly Open Community
+                    Working Meetings. Office Hours are every Tuesday at 15:00
+                    BST, and by appointment. Open Community Working Meetings are
+                    every Monday at 14:00 PT.
                   </h2>
                   <div className='mt-10 flex justify-center'>
                     <a
