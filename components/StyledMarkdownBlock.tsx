@@ -16,6 +16,10 @@ import {
 } from '~/components/Headlines';
 import classnames from 'classnames';
 import { checkHasContent } from '~/lib/markdownUtils';
+import {
+  createSafeMarkdownElement,
+  isAllowedMarkdownHref,
+} from '~/lib/markdownSafety';
 import { TableOfContent } from '~/components/TableOfContentMarkdown';
 
 interface StyledMarkdownBlockProps {
@@ -28,6 +32,7 @@ export const StyledMarkdownBlock = ({ markdown }: StyledMarkdownBlockProps) => {
       <Markdown
         options={{
           forceBlock: true,
+          createElement: createSafeMarkdownElement,
           overrides: {
             h1: { component: Headline1 },
             h2: { component: Headline2 },
@@ -65,7 +70,7 @@ export const StyledMarkdownBlock = ({ markdown }: StyledMarkdownBlockProps) => {
 
             a: {
               component: ({ children, href, title, className }) => {
-                if (!href) return children;
+                if (!isAllowedMarkdownHref(href)) return children;
 
                 // Check if the existing className starts with 'plausible-event-name'
                 const additionalClass =
@@ -80,29 +85,26 @@ export const StyledMarkdownBlock = ({ markdown }: StyledMarkdownBlockProps) => {
                 const combinedClassName =
                   `${baseClassName} ${additionalClass}`.trim();
 
-                const link =
-                  href.charAt(0) === '/' ? (
-                    <Link
-                      as={href}
-                      href='/'
-                      title={title}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className={combinedClassName} // Use the combined className
-                    >
-                      {children}
-                    </Link>
-                  ) : (
-                    <a
-                      href={href}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      title={title}
-                      className={combinedClassName} // Use the combined className
-                    >
-                      {children}
-                    </a>
-                  );
+                const isInternal = href.startsWith('/') || href.startsWith('#');
+                const link = isInternal ? (
+                  <Link
+                    href={href}
+                    title={title}
+                    className={combinedClassName} // Use the combined className
+                  >
+                    {children}
+                  </Link>
+                ) : (
+                  <a
+                    href={href}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    title={title}
+                    className={combinedClassName} // Use the combined className
+                  >
+                    {children}
+                  </a>
+                );
 
                 return <>{link}</>;
               },

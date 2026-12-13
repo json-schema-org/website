@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import MetaTags from '~/components/MetaTags';
 import { getLayout } from '~/components/SiteLayout';
 import { SectionContext } from '~/context';
 import imageData from '~/data/community-users.json';
@@ -39,10 +40,12 @@ export const getStaticProps: GetStaticProps = async () => {
     .slice(0, 5);
 
   const remoteICalUrl =
-    'https://calendar.google.com/calendar/ical/json.schema.community%40gmail.com/public/basic.ics';
+    'https://calendar.google.com/calendar/ical/info%40json-schema.org/public/basic.ics';
   const datesInfo = await fetchRemoteICalFile(remoteICalUrl)
-    .then((icalData: any) => printEventsForNextWeeks(ical.parseICS(icalData)))
-    .catch((error) => console.error('Error:', error));
+    .then((icalData: any) =>
+      icalData ? printEventsForNextWeeks(ical.parseICS(icalData)) : [],
+    )
+    .catch(() => []);
   return {
     props: {
       blogPosts,
@@ -75,6 +78,10 @@ export default function CommunityPages(props: any) {
 
   return (
     <SectionContext.Provider value='community'>
+      <MetaTags
+        title='JSON Schema - Community'
+        description='Join the JSON Schema community! Connect on Slack, attend weekly office hours, explore events, and contribute to the specification and tooling.'
+      />
       <div
         className='max-w-screen-xl block px-4 sm:px-6 lg:px-8 mx-auto w-full'
         data-testid='Container-main'

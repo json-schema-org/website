@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import fs from 'fs';
 import Link from 'next/link';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import yaml from 'js-yaml';
 
 import { SectionContext } from '~/context';
@@ -116,14 +116,15 @@ export default function ToolingPage({
 
   return (
     <SectionContext.Provider value={'tools'}>
-      <Head>
-        <title>JSON Schema - Tools</title>
-      </Head>
+      <MetaTags
+        title='JSON Schema - Tools'
+        description='Explore JSON Schema validators, code generators, linters, documentation tools, and more across languages and environments.'
+      />
 
       <div className='mx-auto w-full max-w-[1400px] min-h-screen flex flex-col items-center px-4 md:px-12'>
         {/* Filter Drawer */}
         <div
-          className={`fixed inset-0 z-50 flex transform transition-all duration-300 ${isSidebarOpen ? 'visible' : 'invisible pointer-events-none'}`}
+          className={`fixed inset-0 z-[200] flex transform transition-all duration-300 ${isSidebarOpen ? 'visible' : 'invisible pointer-events-none'}`}
         >
           {/* Backdrop */}
           <div
@@ -242,7 +243,7 @@ export default function ToolingPage({
             onVisibleToolCountChange={setVisibleToolCount}
           />
 
-          <DocsHelp />
+          <DocsHelp fileRenderType='tsx' />
         </main>
       </div>
     </SectionContext.Provider>

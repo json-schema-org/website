@@ -1,7 +1,7 @@
 /* eslint-disable linebreak-style */
 import React, { useState, useEffect, useRef } from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
+import MetaTags from '~/components/MetaTags';
 import fs from 'fs';
 import { getLayout } from '~/components/SiteLayout';
 import matter from 'gray-matter';
@@ -12,6 +12,7 @@ import generateRssFeed from './generateRssFeed';
 import { useRouter } from 'next/router';
 import { SectionContext } from '../../context';
 import Image from 'next/image';
+import formatBlogDate from '~/lib/formatBlogDate';
 
 type Author = {
   name: string;
@@ -205,11 +206,12 @@ export default function StaticMarkdownPage({
     }
   }, [totalPages]);
 
-  useEffect(() => {
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
     if (blogPostsContainerRef.current) {
       blogPostsContainerRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [currentPage]);
+  };
 
   const currentPagePosts = sortedFilteredPosts.slice(
     (currentPage - 1) * POSTS_PER_PAGE,
@@ -219,9 +221,10 @@ export default function StaticMarkdownPage({
   return (
     // @ts-ignore
     <SectionContext.Provider value='blog'>
-      <Head>
-        <title>JSON Schema Blog</title>
-      </Head>
+      <MetaTags
+        title='JSON Schema Blog'
+        description='Read the latest news, case studies, engineering deep dives, and community updates from the JSON Schema team.'
+      />
       <div className='max-w-[1400px] mx-auto overflow-x-hidden flex flex-col items-center mt-0 sm:mt-10'>
         {recentBlog[0] && (
           <div className='relative w-full h-[500px] sm:h-[400px] bg-black clip-bottom mt-1.5 flex flex-col items-center justify-start dark:bg-slate-700'>
@@ -328,7 +331,6 @@ export default function StaticMarkdownPage({
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6 grid-flow-row mb-16 bg-white dark:bg-slate-800 mx-auto p-4'>
           {currentPagePosts.map((blogPost: any, idx: number) => {
             const { frontmatter, content } = blogPost;
-            const date = new Date(frontmatter.date);
             const postTimeToRead = Math.ceil(readingTime(content).minutes);
 
             return (
@@ -426,7 +428,7 @@ export default function StaticMarkdownPage({
                         <div className='text-slate-500 text-sm dark:text-slate-300'>
                           {frontmatter.date && (
                             <span>
-                              {date.toLocaleDateString('en-us', {
+                              {formatBlogDate(frontmatter.date, {
                                 year: 'numeric',
                                 month: 'long',
                                 day: 'numeric',
@@ -465,7 +467,7 @@ export default function StaticMarkdownPage({
                 : 'bg-blue-600 text-white hover:bg-blue-700'
             }`}
             disabled={currentPage === 1}
-            onClick={() => setCurrentPage((p) => p - 1)}
+            onClick={() => handlePageChange(currentPage - 1)}
           >
             Previous
           </button>
@@ -479,7 +481,7 @@ export default function StaticMarkdownPage({
                 : 'bg-blue-600 text-white hover:bg-blue-700'
             }`}
             disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((p) => p + 1)}
+            onClick={() => handlePageChange(currentPage + 1)}
           >
             Next
           </button>

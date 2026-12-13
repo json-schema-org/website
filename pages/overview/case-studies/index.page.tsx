@@ -1,6 +1,6 @@
 import React from 'react';
 import { getLayout } from '~/components/Sidebar';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import { Headline1 } from '~/components/Headlines';
 import { SectionContext } from '~/context';
 import data from 'data/case-studies.json';
@@ -26,9 +26,10 @@ export default function ContentExample() {
 
   return (
     <SectionContext.Provider value='docs'>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags
+        title={newTitle}
+        description='Learn how organizations are adopting JSON Schema to improve data management, ensure consistency, and streamline workflows across systems.'
+      />
       <Headline1>{newTitle}</Headline1>
       <p className='text-[18px]'>
         Learn how organizations are adopting JSON Schema to improve data
