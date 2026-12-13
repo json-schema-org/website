@@ -135,7 +135,7 @@ integration.
 To learn more, head over to the
 [documentation](https://www.w3.org/WoT/documentation/), watch the [introductory
 videos](https://www.w3.org/WoT/videos/), have a look at the many examples
-provided as part of the [Thing Description specification](#thing-description)
+provided as part of the [Thing Description specification][thing-description]
 and try them out on the [Thing Description
 Playground](http://plugfest.thingweb.io/playground/) app.
 
