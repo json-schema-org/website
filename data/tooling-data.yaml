@@ -3555,7 +3555,6 @@
     ['https://github.com/hyperjump-io/json-schema']
   supportedDialects:
     draft: ['4', '6', '7', '2019-09', '2020-12']
-  bowtie: 'js-hyperjump'
   compliance:
     config:
       docs: 'https://toolpetal.com/json-schema-validator'
