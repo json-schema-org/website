@@ -10,6 +10,8 @@ import Link from 'next/link';
 import TextTruncate from 'react-text-truncate';
 import Image from 'next/image';
 import {
+  CalendarEvent,
+  JSON_SCHEMA_CALENDAR_ICAL_URL,
   fetchRemoteICalFile,
   printEventsForNextWeeks,
 } from '../lib/calendarUtils';
@@ -44,11 +46,9 @@ export const getStaticProps: GetStaticProps = async () => {
         new Date(a.frontmatter.date).getTime(),
     )
     .slice(0, 5);
-  const remoteICalUrl =
-    'https://calendar.google.com/calendar/ical/info%40json-schema.org/public/basic.ics';
-  const datesInfo = await fetchRemoteICalFile(remoteICalUrl)
+  const datesInfo = await fetchRemoteICalFile(JSON_SCHEMA_CALENDAR_ICAL_URL)
     .then((icalData: string | null) =>
-      icalData ? (printEventsForNextWeeks(ical.parseICS(icalData)) ?? []) : [],
+      icalData ? printEventsForNextWeeks(ical.parseICS(icalData)) : [],
     )
     .catch((error) => {
       console.error('Error:', error);
@@ -557,23 +557,32 @@ const Home = (props: any) => {
                 <div>
                   <Headline4>Upcoming events</Headline4>
                   <div>
-                    <ul>
-                      {props.datesInfo.map((event: any, index: any) => (
-                        <li key={index}>
-                          <div className='flex mb-4'>
-                            <p className='bg-btnOrange rounded-full w-10 h-10 p-2 text-center text-white mr-2'>
-                              {event.day}
-                            </p>
-                            <div className='text-sm'>
-                              <p>{event.title}</p>
-                              <p>
-                                <b>{event.time}</b> ({event.timezone})
-                              </p>
-                            </div>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
+                    {(props.datesInfo ?? []).length > 0 ? (
+                      <ul>
+                        {(props.datesInfo ?? []).map(
+                          (event: CalendarEvent, index: number) => (
+                            <li key={index}>
+                              <div className='flex mb-4'>
+                                <p className='bg-btnOrange rounded-full w-10 h-10 p-2 text-center text-white mr-2'>
+                                  {event.day}
+                                </p>
+                                <div className='text-sm'>
+                                  <p>{event.title}</p>
+                                  <p>
+                                    <b>{event.time}</b> ({event.timezone})
+                                  </p>
+                                </div>
+                              </div>
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                    ) : (
+                      <p className='text-sm text-slate-600 dark:text-slate-300 my-4'>
+                        No upcoming events scheduled right now. View the
+                        calendar for updates.
+                      </p>
+                    )}
                   </div>
                 </div>
 
