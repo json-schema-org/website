@@ -3534,7 +3534,7 @@
   homepage: 'https://github.com/clairey-zx81/json-model'
   supportedDialects:
     draft: ['2020-12']
-
+    
 - name: 'ToolPetal JSON Schema Validator'
   description: 'Free in-browser JSON Schema validator that validates schemas and instances, reports errors with instance and schema paths, and supports multiple JSON Schema drafts. Validation runs entirely client-side.'
   toolingTypes: ['validator']
