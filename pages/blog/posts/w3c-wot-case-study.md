@@ -58,8 +58,8 @@ plan to explore them further in conjunction with Semantic Web technologies."
 ## Impact
 
 The W3C Web of Things relies on JSON-LD for linking vocabularies and ontologies
-that already exist on the web, such as [SAREF][#saref], [Units of
-Measure][#units-of-measure] and [Schema.org][#schema-org]. Being based on the
+that already exist on the web, such as [SAREF][saref], [Units of
+Measure][units-of-measure] and [Schema.org][schema-org]. Being based on the
 JSON data model, JSON Schema fits well with JSON-LD when integrating both
 technologies as part of a single specification.
 
