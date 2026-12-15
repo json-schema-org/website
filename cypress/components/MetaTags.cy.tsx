@@ -13,6 +13,7 @@ import {
   normalizeTwitterHandle,
   resolveAssetUrl,
   resolvePageUrl,
+  stripHeadingFragment,
   toIsoDateString,
 } from '~/lib/metaUtils';
 import mockNextRouter from '../plugins/mockNextRouterUtils';
@@ -124,6 +125,31 @@ that should not appear
     });
   });
 
+  describe('stripHeadingFragment', () => {
+    it('removes heading anchor markers and tidies the remaining whitespace', () => {
+      expect(stripHeadingFragment('Specification [#section]')).to.equal(
+        'Specification',
+      );
+      expect(
+        stripHeadingFragment('JSON Schema - Specification [#section]'),
+      ).to.equal('JSON Schema - Specification');
+      expect(stripHeadingFragment('Draft [#draft-2020-12] overview')).to.equal(
+        'Draft overview',
+      );
+    });
+
+    it('leaves titles without a marker unchanged and handles empty input', () => {
+      expect(stripHeadingFragment('JSON Schema - Tools')).to.equal(
+        'JSON Schema - Tools',
+      );
+      expect(stripHeadingFragment('Arrays [1, 2] and #hashes')).to.equal(
+        'Arrays [1, 2] and #hashes',
+      );
+      expect(stripHeadingFragment('   ')).to.equal('');
+      expect(stripHeadingFragment(undefined)).to.equal('');
+    });
+  });
+
   describe('toIsoDateString', () => {
     it('formats valid dates to ISO strings and returns undefined for invalid dates', () => {
       expect(toIsoDateString('2026-07-06')).to.equal(
@@ -219,6 +245,24 @@ describe('MetaTags Component', () => {
         findMeta(elements, 'name', 'twitter:image')?.props.content,
       ).to.equal(`${SITE_URL}${DEFAULT_OG_IMAGE}`);
       expect(findMeta(elements, 'name', 'robots')).to.equal(undefined);
+    });
+  });
+
+  it('strips heading anchor markers from the title, Open Graph and Twitter tags', () => {
+    mountWithHeadCapture(
+      <MetaTags title='JSON Schema - Specification [#section]' />,
+      '/specification',
+    ).then((elements) => {
+      const titleEl = elements.find(
+        (el: React.ReactElement) => el.type === 'title',
+      );
+      expect(titleEl?.props.children).to.equal('JSON Schema - Specification');
+      expect(
+        findMeta(elements, 'property', 'og:title')?.props.content,
+      ).to.equal('JSON Schema - Specification');
+      expect(
+        findMeta(elements, 'name', 'twitter:title')?.props.content,
+      ).to.equal('JSON Schema - Specification');
     });
   });
 
