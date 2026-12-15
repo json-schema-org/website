@@ -218,14 +218,14 @@ export default function CommunityPages(props: any) {
                   projects, and connect with +5000 practitioners and experts.
                 </h2>
                 <div className='mt-10'>
-                  <Link
-                    href='/slack'
+                  <a
+                    href='https://json-schema.org/slack'
                     target='_blank'
                     rel='noopener noreferrer'
                     className='bg-blue-700 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded block md:inline-block focus:outline-none'
                   >
                     Join Slack
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>

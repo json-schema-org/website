@@ -188,14 +188,14 @@ const Home = (props: any) => {
               >
                 Getting started
               </Link>
-              <Link
-                href='/slack'
+              <a
+                href='https://json-schema.org/slack'
                 target='_blank'
                 rel='noopener noreferrer'
                 className='flex items-center justify-center rounded border-2 border-white dark:border-none hover:bg-blue-700 transition-all duration-300 ease-in-out text-white  w-[194px] h-[40px] font-semibold bg-primary dark:shadow-2xl'
               >
                 Join Slack
-              </Link>
+              </a>
               <AlgoliaSearch />
             </div>
 
@@ -379,7 +379,7 @@ const Home = (props: any) => {
           </div>
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12 mx-auto w-5/6 md:w-3/5 lg:w-5/6'>
             <div className='p-4 w-full mb-6 border border-gray-200 dark:border-none shadow-3xl rounded-[10px] dark:shadow-2xl transition-all duration-300 ease-in-out hover:scale-[1.03] hover:shadow-[0_10px_40px_rgba(0,44,196,0.15)] dark:hover:shadow-[0_10px_40px_rgba(84,104,255,0.2)]'>
-              <Link
+              <a
                 href='https://json-schema.org/slack'
                 target='_blank'
                 rel='noopener noreferrer'
@@ -415,7 +415,7 @@ const Home = (props: any) => {
                   Join our Slack to ask questions, get feedback on your
                   projects, and connect with +5000 practitioners and experts.
                 </p>
-              </Link>
+              </a>
               <button className='w-full lg:w-1/2 rounded border-2 bg-primary hover:bg-blue-700 transition-all duration-300 ease-in-out text-white h-[40px] flex items-center justify-center mx-auto dark:border-none'>
                 <a
                   href='https://json-schema.org/slack'
