@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import Fuse from 'fuse.js';
 
@@ -43,23 +43,28 @@ const buildQueryString = (transform: Transform) => {
   }).toString();
 };
 
+const INITIAL_TRANSFORM: Transform = {
+  query: '',
+  sortBy: 'name',
+  sortOrder: 'ascending',
+  groupBy: 'toolingTypes',
+  languages: [],
+  licenses: [],
+  drafts: [],
+  toolingTypes: [],
+  environments: [],
+  showObsolete: 'false',
+  supportsBowtie: 'false',
+};
+
 export default function useToolsTransform(tools: JSONSchemaTool[]) {
   const router = useRouter();
   const { query } = router;
 
-  const [transform, setTransform] = useState<Transform>({
-    query: '',
-    sortBy: 'name',
-    sortOrder: 'ascending',
-    groupBy: 'toolingTypes',
-    languages: [],
-    licenses: [],
-    drafts: [],
-    toolingTypes: [],
-    environments: [],
-    showObsolete: 'false',
-    supportsBowtie: 'false',
-  });
+  const [transform, setTransform] = useState<Transform>(INITIAL_TRANSFORM);
+  const transformRef = useRef<Transform>(transform);
+  transformRef.current = transform;
+  const prevQueryKeysCountRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -101,55 +106,43 @@ export default function useToolsTransform(tools: JSONSchemaTool[]) {
       shallow: true,
     });
 
+    transformRef.current = updatedTransform;
     setTransform(updatedTransform);
   }, [router.isReady]);
 
-  useEffect(() => {
-    if (!router.isReady) return;
-    const { query } = router;
-
-    if (Object.keys(query).length === 0) {
-      resetTransform();
-    }
-  }, [router]);
-
   const updateTransform = (update: TransformUpdate) => {
-    setTransform((prevTransform) => {
-      const newTransform =
-        typeof update === 'function'
-          ? { ...prevTransform, ...update(prevTransform) }
-          : { ...prevTransform, ...update };
+    const prevTransform = transformRef.current;
+    const newTransform =
+      typeof update === 'function'
+        ? { ...prevTransform, ...update(prevTransform) }
+        : { ...prevTransform, ...update };
 
-      const queryString = buildQueryString(newTransform);
+    transformRef.current = newTransform;
+    setTransform(newTransform);
 
-      router.push(`/tools?${queryString}`, undefined, { shallow: true });
-
-      return newTransform;
-    });
+    const queryString = buildQueryString(newTransform);
+    router.push(`/tools?${queryString}`, undefined, { shallow: true });
   };
 
   const resetTransform = () => {
-    const initialTransform: Transform = {
-      query: '',
-      sortBy: 'name',
-      sortOrder: 'ascending',
-      groupBy: 'toolingTypes',
-      languages: [],
-      licenses: [],
-      drafts: [],
-      toolingTypes: [],
-      environments: [],
-      showObsolete: 'false',
-      supportsBowtie: 'false',
-    };
-
-    const queryString = buildQueryString(initialTransform);
-
-    router.push(`/tools?${queryString}`, undefined, { shallow: true });
-
-    updateTransform(initialTransform);
+    updateTransform(INITIAL_TRANSFORM);
     window.scrollTo(0, 0);
   };
+
+  useEffect(() => {
+    if (!router.isReady) return;
+    const queryKeysCount = Object.keys(router.query).length;
+    const prevQueryKeysCount = prevQueryKeysCountRef.current;
+    prevQueryKeysCountRef.current = queryKeysCount;
+
+    if (
+      prevQueryKeysCount !== null &&
+      prevQueryKeysCount > 0 &&
+      queryKeysCount === 0
+    ) {
+      resetTransform();
+    }
+  }, [router]);
 
   const fuse = useMemo(
     () =>
