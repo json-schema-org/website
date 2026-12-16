@@ -47,7 +47,7 @@ describe('getScopesOfParsedJsonSchema nested keywords', () => {
     ).to.deep.equal([at(), at('items')]);
   });
 
-  it('scopes a property nested in anyOf and does not follow $ref into definitions', () => {
+  it('scopes a property nested in anyOf and does not inline $ref into definitions', () => {
     // https://github.com/json-schema-org/website/issues/2174
     // The definition itself is covered by #2012. This issue is the branch that is written inline.
     const schema = {
@@ -78,13 +78,15 @@ describe('getScopesOfParsedJsonSchema nested keywords', () => {
 
     const result = paths(schema);
 
-    expect(result).to.include(
+    expect(result).to.deep.equal([
+      at(),
+      at('properties', 'meta'),
+      at('properties', 'meta', 'anyOf', 0),
       at('properties', 'meta', 'anyOf', 0, 'properties', 'published'),
-    );
-    expect(result).to.not.include(
+      at('properties', 'meta', 'anyOf', 1),
+      at('definitions', 'authorInfo'),
       at('definitions', 'authorInfo', 'properties', 'name'),
-    );
-    expect(result).to.not.include(at('definitions', 'authorInfo'));
+    ]);
   });
 
   it('scopes combinators and not when the schema omits type', () => {
