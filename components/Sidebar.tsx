@@ -214,6 +214,8 @@ export const SidebarLayout = ({ children }: { children: React.ReactNode }) => {
   const [open, setOpen] = useState(false);
   const showMobileNav = useStore((s) => s.overlayNavigation === 'docs');
   const toggleBarRef = useRef<HTMLDivElement>(null);
+  const toggleButtonRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const [drawerTop, setDrawerTop] = useState(0);
   const pathWtihoutFragment = extractPathWithoutFragment(router.asPath);
   const mobileSectionTitle = getMobileSectionTitle(pathWtihoutFragment);
@@ -260,6 +262,7 @@ export const SidebarLayout = ({ children }: { children: React.ReactNode }) => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpen(false);
+        toggleButtonRef.current?.focus();
       }
     };
 
@@ -289,6 +292,15 @@ export const SidebarLayout = ({ children }: { children: React.ReactNode }) => {
   }, [open, updateDrawerTop]);
 
   useEffect(() => {
+    const drawerEl = drawerRef.current as
+      | (HTMLDivElement & { inert?: boolean })
+      | null;
+    if (drawerEl && 'inert' in drawerEl) {
+      drawerEl.inert = !open;
+    }
+  }, [open]);
+
+  useEffect(() => {
     if (showMobileNav) {
       setOpen(false);
     }
@@ -302,6 +314,7 @@ export const SidebarLayout = ({ children }: { children: React.ReactNode }) => {
           className='bg-primary dark:bg-slate-900 w-full h-12 z-[160] flex relative flex-col justify-center items-center lg:hidden'
         >
           <div
+            ref={toggleButtonRef}
             role='button'
             tabIndex={0}
             aria-expanded={open}
@@ -341,12 +354,15 @@ export const SidebarLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         <div
+          ref={drawerRef}
           id='mobile-docs-sidebar-drawer'
           aria-hidden={!open}
           style={{ top: drawerTop }}
           className={`lg:hidden fixed left-0 right-0 bottom-0 z-[150] w-full overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 dark:shadow-lg transform ${
-            open ? '-translate-x-0' : '-translate-x-full pointer-events-none'
-          } transition-transform duration-300 ease-in-out filter drop-shadow-md`}
+            open
+              ? '-translate-x-0 visible'
+              : '-translate-x-full invisible pointer-events-none'
+          } transition-[transform,visibility] duration-300 ease-in-out filter drop-shadow-md`}
         >
           <div className='flex flex-col dark:bg-slate-900'>
             <DocsNav open={open} setOpen={setOpen} />
