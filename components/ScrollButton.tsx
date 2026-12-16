@@ -15,14 +15,9 @@ export default function ScrollButton() {
       const isLongPage = scrollHeight > innerHeight * 2.5;
       const canScrollUp = scrollY > 150;
 
-      if (!isLongPage) {
-        setMode(null);
-        return;
-      }
-
       if (canScrollUp) {
         setMode('up');
-      } else if (scrollY < 50) {
+      } else if (isLongPage && scrollY < 50) {
         setMode('down');
       } else {
         setMode(null);
