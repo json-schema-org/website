@@ -1,7 +1,8 @@
 /* eslint-disable linebreak-style */
 /* istanbul ignore file */
 import { getLayout as getSiteLayout } from './SiteLayout';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import useStore from '~/store';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { HOST } from '~/lib/config';
@@ -211,14 +212,34 @@ export const getMobileSectionTitle = (path: string) => {
 export const SidebarLayout = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const showMobileNav = useStore((s) => s.overlayNavigation === 'docs');
+  const toggleBarRef = useRef<HTMLDivElement>(null);
+  const [drawerTop, setDrawerTop] = useState(0);
   const pathWtihoutFragment = extractPathWithoutFragment(router.asPath);
   const mobileSectionTitle = getMobileSectionTitle(pathWtihoutFragment);
   const shouldHideSidebar = pathWtihoutFragment === '/md-style-guide';
 
+  const updateDrawerTop = useCallback(() => {
+    const rect = toggleBarRef.current?.getBoundingClientRect();
+    if (rect) {
+      setDrawerTop(Math.max(0, Math.round(rect.bottom)));
+    }
+  }, []);
+
+  const toggleMobileSidebar = () => {
+    if (!open) {
+      useStore.setState({ overlayNavigation: null });
+      updateDrawerTop();
+    }
+    setOpen((prev) => !prev);
+  };
+
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 1024) {
+      if (window.innerWidth >= 1024) {
         setOpen(false);
+      } else if (open) {
+        updateDrawerTop();
       }
     };
 
@@ -226,17 +247,76 @@ export const SidebarLayout = ({ children }: { children: React.ReactNode }) => {
     return () => {
       window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [open, updateDrawerTop]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    updateDrawerTop();
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+
+    const syncDrawerTop = () => {
+      updateDrawerTop();
+      requestAnimationFrame(updateDrawerTop);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', updateDrawerTop, { passive: true });
+
+    const headerEl = document.querySelector('header');
+    const resizeObserver =
+      headerEl && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(syncDrawerTop)
+        : null;
+    if (headerEl && resizeObserver) {
+      resizeObserver.observe(headerEl);
+    }
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', updateDrawerTop);
+      resizeObserver?.disconnect();
+    };
+  }, [open, updateDrawerTop]);
+
+  useEffect(() => {
+    if (showMobileNav) {
+      setOpen(false);
+    }
+  }, [showMobileNav]);
+
   return (
     <div className='max-w-[1400px] mx-auto flex flex-col items-center'>
-      <section>
-        <div className='bg-primary dark:bg-slate-900 w-full h-12 mt-[4.5rem] z-150 flex relative flex-col justify-center items-center lg:hidden'>
+      <section className='w-full'>
+        <div
+          ref={toggleBarRef}
+          className='bg-primary dark:bg-slate-900 w-full h-12 z-[160] flex relative flex-col justify-center items-center lg:hidden'
+        >
           <div
-            className='z-[150] flex w-full bg-primary dark:bg-slate-900 justify-between items-center'
+            role='button'
+            tabIndex={0}
+            aria-expanded={open}
+            aria-controls='mobile-docs-sidebar-drawer'
+            className='z-[160] flex w-full h-full cursor-pointer bg-primary dark:bg-slate-900 justify-between items-center'
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
-              setOpen(!open);
+              toggleMobileSidebar();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleMobileSidebar();
+              }
             }}
           >
             <h3 className='text-white ml-12'>{mobileSectionTitle}</h3>
@@ -261,8 +341,11 @@ export const SidebarLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         <div
-          className={`z-[150] absolute top-10 mt-24 left-0 h-full w-screen bg-white dark:bg-slate-900 dark:shadow-lg transform ${
-            open ? '-translate-x-0' : '-translate-x-full'
+          id='mobile-docs-sidebar-drawer'
+          aria-hidden={!open}
+          style={{ top: drawerTop }}
+          className={`lg:hidden fixed left-0 right-0 bottom-0 z-[150] w-full overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 dark:shadow-lg transform ${
+            open ? '-translate-x-0' : '-translate-x-full pointer-events-none'
           } transition-transform duration-300 ease-in-out filter drop-shadow-md`}
         >
           <div className='flex flex-col dark:bg-slate-900'>
