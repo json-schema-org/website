@@ -91,11 +91,16 @@ const GettingStarted = () => {
       setFetchedSchema(schData);
       setInstances(selectedSchema.instances);
 
-      const instResp = await fetch(selectedSchema.instances[0].file);
-      const instData = await instResp.json();
-      const defualtInstance = instances[0] as InstanceOption;
-      setFetchedInstance(instData);
-      setDetails([defualtInstance.details, defualtInstance.valid]);
+      const defaultInstance = selectedSchema.instances?.[0];
+      if (defaultInstance) {
+        const instResp = await fetch(defaultInstance.file);
+        const instData = await instResp.json();
+        setFetchedInstance(instData);
+        setDetails([defaultInstance.details, defaultInstance.valid]);
+      } else {
+        setFetchedInstance(undefined);
+        setDetails(['', '']);
+      }
     } else {
       setInstances([]);
       setFetchedSchema(null!);
