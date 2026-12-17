@@ -62,17 +62,37 @@ export function AlgoliaSearch() {
     const customButton = document.querySelector('.herobtn');
     const docSearchButton = document.querySelector(
       '.DocSearch-Button',
-    ) as HTMLButtonElement;
+    ) as HTMLButtonElement | null;
 
     if (customButton && docSearchButton) {
-      customButton.addEventListener('click', () => {
+      const handleClick = () => {
         docSearchButton.click();
-      });
+      };
+      customButton.addEventListener('click', handleClick);
+      return () => {
+        customButton.removeEventListener('click', handleClick);
+      };
     }
   }, []);
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const docSearchButton = document.querySelector(
+        '.DocSearch-Button',
+      ) as HTMLButtonElement | null;
+      docSearchButton?.click();
+    }
+  };
+
   return (
-    <div className='flex herobtn items-center justify-center font-semibold w-[194px] h-[40px] rounded border-2 border-white dark:border-none hover:bg-blue-700 transition-all duration-300 ease-in-out text-white bg-primary mx-auto dark:shadow-2xl cursor-pointer'>
+    <div
+      role='button'
+      tabIndex={0}
+      aria-label='Search'
+      onKeyDown={handleKeyDown}
+      className='flex herobtn items-center justify-center font-semibold w-[194px] h-[40px] rounded border-2 border-white dark:border-none hover:bg-blue-700 transition-all duration-300 ease-in-out text-white bg-primary mx-auto dark:shadow-2xl cursor-pointer'
+    >
       <div className='flex flex-row justify-center items-center mr-4'>
         <DocSearch
           appId={algoliaAppId}
