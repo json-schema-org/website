@@ -244,7 +244,6 @@ describe('DarkModeToggle Component', () => {
       cy.focused().should('have.attr', 'data-test', 'theme-menu-button');
     });
 
-
     it('should close the menu with Escape and return focus to the menu button', () => {
       cy.get(MENU_BUTTON).click();
       cy.get(THEME_DROPDOWN).should('have.css', 'display', 'block');
