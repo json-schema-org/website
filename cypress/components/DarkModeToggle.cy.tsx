@@ -215,4 +215,61 @@ describe('DarkModeToggle Component', () => {
       cy.get(THEME_ICON).should('have.attr', 'src', '/icons/sun.svg');
     });
   });
+  // Test keyboard accessibility of the theme menu
+  describe('Keyboard Accessibility', () => {
+    const OPTIONS = [
+      '[data-test="select-system-theme"]',
+      '[data-test="select-light-theme"]',
+      '[data-test="select-dark-theme"]',
+    ];
+
+    it('should render the theme options as focusable buttons', () => {
+      cy.get(MENU_BUTTON).click();
+
+      OPTIONS.forEach((selector) => {
+        cy.get(selector).should('match', 'button').focus();
+        cy.get(selector).should('have.focus');
+      });
+    });
+
+    it('should select a theme with the keyboard and return focus to the menu button', () => {
+      cy.get(MENU_BUTTON).click();
+
+      cy.get('[data-test="select-light-theme"]').focus();
+      cy.focused().should('have.attr', 'data-test', 'select-light-theme');
+      cy.realPress('Enter');
+
+      cy.get(THEME_ICON).should('have.attr', 'src', '/icons/sun.svg');
+      cy.get(THEME_DROPDOWN).should('have.css', 'display', 'none');
+      cy.focused().should('have.attr', 'data-test', 'theme-menu-button');
+    });
+
+
+    it('should close the menu with Escape and return focus to the menu button', () => {
+      cy.get(MENU_BUTTON).click();
+      cy.get(THEME_DROPDOWN).should('have.css', 'display', 'block');
+
+      cy.get(MENU_BUTTON).type('{esc}');
+
+      cy.get(THEME_DROPDOWN).should('have.css', 'display', 'none');
+      cy.focused().should('have.attr', 'data-test', 'theme-menu-button');
+    });
+
+    it('should close the menu when focus moves outside of it', () => {
+      cy.document().then((doc) => {
+        const outside = doc.createElement('button');
+        outside.setAttribute('data-test', 'outside-button');
+        doc.body.appendChild(outside);
+      });
+
+      cy.get(MENU_BUTTON).click();
+      cy.get('[data-test="select-system-theme"]').focus();
+      cy.get(THEME_DROPDOWN).should('have.css', 'display', 'block');
+
+      cy.get('[data-test="outside-button"]').focus();
+
+      cy.get(THEME_DROPDOWN).should('have.css', 'display', 'none');
+      cy.get('[data-test="outside-button"]').then(($el) => $el.remove());
+    });
+  });
 });
