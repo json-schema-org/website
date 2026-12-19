@@ -248,7 +248,7 @@ describe('MetaTags Component', () => {
     });
   });
 
-  it('strips heading anchor markers from the title, Open Graph and Twitter tags', () => {
+  it('strips heading anchor markers from the title, Open Graph, Twitter and image alt tags', () => {
     mountWithHeadCapture(
       <MetaTags title='JSON Schema - Specification [#section]' />,
       '/specification',
@@ -262,6 +262,12 @@ describe('MetaTags Component', () => {
       ).to.equal('JSON Schema - Specification');
       expect(
         findMeta(elements, 'name', 'twitter:title')?.props.content,
+      ).to.equal('JSON Schema - Specification');
+      expect(
+        findMeta(elements, 'property', 'og:image:alt')?.props.content,
+      ).to.equal('JSON Schema - Specification');
+      expect(
+        findMeta(elements, 'name', 'twitter:image:alt')?.props.content,
       ).to.equal('JSON Schema - Specification');
     });
   });
