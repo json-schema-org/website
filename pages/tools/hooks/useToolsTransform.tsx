@@ -153,7 +153,15 @@ export default function useToolsTransform(tools: JSONSchemaTool[]) {
 
   const fuse = useMemo(
     () =>
-      new Fuse(tools, { keys: ['name'], includeScore: true, threshold: 0.3 }),
+      new Fuse(tools, {
+        keys: [
+          { name: 'name', weight: 0.7 },
+          { name: 'description', weight: 0.3 },
+        ],
+        includeScore: true,
+        threshold: 0.45,
+        ignoreLocation: true,
+      }),
     [tools],
   );
 
