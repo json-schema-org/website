@@ -23,7 +23,7 @@ jobs:
 
       - name: Trigger update landscape repository workflow
         env:
-          AUTH_TOKEN: ${{ steps.app-token.output.token }}
+          AUTH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           curl -L \
             -X POST \
