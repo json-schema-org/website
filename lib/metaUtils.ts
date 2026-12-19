@@ -4,6 +4,8 @@ import {
   SITE_URL,
 } from '~/lib/config';
 
+const HEADING_FRAGMENT_REGEX = /\[#[\w-]*\]/g;
+
 function trimTrailingSlashes(value: string): string {
   let end = value.length;
   while (end > 0 && value[end - 1] === '/') {
@@ -308,6 +310,18 @@ export function extractMetaDescription(
 
   const finalCandidate = flushParagraph();
   return finalCandidate || DEFAULT_META_DESCRIPTION;
+}
+
+/**
+ * Removes heading anchor markers such as `[#section]` from a page title.
+ * Markdown headlines use this syntax to set a custom anchor id, and it must not leak into document metadata.
+ */
+export function stripHeadingFragment(title?: string): string {
+  if (!title) {
+    return '';
+  }
+
+  return collapseWhitespace(title.replaceAll(HEADING_FRAGMENT_REGEX, ''));
 }
 
 /**

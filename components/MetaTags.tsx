@@ -12,6 +12,7 @@ import {
   normalizeTwitterHandle,
   resolveAssetUrl,
   resolvePageUrl,
+  stripHeadingFragment,
   toIsoDateString,
 } from '~/lib/metaUtils';
 
@@ -53,7 +54,7 @@ export default function MetaTags({
   const router = useRouter();
   const currentPath = router?.asPath || '/';
 
-  const resolvedTitle = title?.trim() || DEFAULT_SITE_NAME;
+  const resolvedTitle = stripHeadingFragment(title) || DEFAULT_SITE_NAME;
   const resolvedDescription =
     description?.trim() ||
     (markdown ? extractMetaDescription(markdown) : DEFAULT_META_DESCRIPTION);
