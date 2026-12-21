@@ -81,6 +81,29 @@ describe('ScrollButton Component', () => {
     cy.get('[data-test="scroll-button"]').should('not.exist');
   });
 
+  it('should appear on long pages with a tall viewport', () => {
+    cy.viewport(830, 3000);
+    cy.mount(
+      <div style={{ height: `${LONG_PAGE_HEIGHT}px` }}>
+        <ScrollButton />
+      </div>,
+    );
+
+    // At the top of a 4000px page on a 3000px tall viewport,
+    // Math.min(3000 * 2.5, 3000) = 3000, so it qualifies as a long page
+    cy.window().scrollTo(0, 0);
+    cy.wait(100);
+    cy.get('[data-test="scroll-button"]')
+      .should('exist')
+      .and('have.attr', 'aria-label', 'Scroll to bottom');
+
+    cy.window().scrollTo(0, 200);
+    cy.wait(100);
+    cy.get('[data-test="scroll-button"]')
+      .should('exist')
+      .and('have.attr', 'aria-label', 'Scroll to top');
+  });
+
   it('should have circular design', () => {
     // Scroll to trigger button appearance
     cy.window().scrollTo(0, 200);
