@@ -1,4 +1,7 @@
+import path from 'path';
 import { defineConfig } from 'cypress';
+
+const fsMock = path.resolve(__dirname, 'cypress/support/fs-mock.ts');
 
 // next.config.js reads this while compiling component tests and swaps in
 // cypress/support/StyledMarkdownStub.tsx. Set before the dev server starts.
@@ -9,6 +12,16 @@ export default defineConfig({
     devServer: {
       framework: 'next',
       bundler: 'webpack',
+      webpackConfig: {
+        resolve: {
+          alias: {
+            fs: fsMock,
+          },
+          fallback: {
+            fs: fsMock,
+          },
+        },
+      },
     },
     specPattern: 'cypress/components/**/*.cy.{js,jsx,ts,tsx}',
     setupNodeEvents(on, config) {
