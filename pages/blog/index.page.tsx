@@ -137,6 +137,7 @@ export default function StaticMarkdownPage({
       }
     }
     setCurrentFilterTags(newTags);
+    setCurrentPage(1);
     if (newTags.includes('All')) {
       history.replaceState(null, '', '/blog');
     } else {
