@@ -2,20 +2,20 @@
 
 <br/>
 <p>
-    <a href="https://github.com/json-schema-org/website/graphs/contributors" alt="JSON Schema GitHub website contributors">
-      <img src="https://img.shields.io/github/contributors/json-schema-org/website?color=orange" />
+    <a href="https://github.com/json-schema-org/website/graphs/contributors">
+      <img src="https://img.shields.io/github/contributors/json-schema-org/website?color=orange" alt="JSON Schema GitHub website contributors" />
     </a>
-    <a href="https://github.com/json-schema-org/website/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22" alt="Good First JSON Schema issue">
-      <img src="https://img.shields.io/github/issues/json-schema-org/website/good%20first%20issue.svg?color=%23DDDD00" />
+    <a href="https://github.com/json-schema-org/website/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">
+      <img src="https://img.shields.io/github/issues/json-schema-org/website/good%20first%20issue.svg?color=%23DDDD00" alt="Good First JSON Schema issue" />
     </a>
-    <a href="https://github.com/json-schema-org/.github/blob/main/CODE_OF_CONDUCT.md" alt="Contributor Covenant">
-      <img src="https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg" />
+    <a href="https://github.com/json-schema-org/.github/blob/main/CODE_OF_CONDUCT.md">
+      <img src="https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg" alt="Contributor Covenant" />
     </a> 
-    <a href="https://www.repostatus.org/#active" alt="Repo status">
-      <img src="https://www.repostatus.org/badges/latest/active.svg" />
+    <a href="https://www.repostatus.org/#active">
+      <img src="https://www.repostatus.org/badges/latest/active.svg" alt="Repo status" />
     </a> 
-    <a href="https://json-schema.org/slack" alt="JSON Schema Slack">
-      <img src="https://img.shields.io/badge/Slack-json--schema-@website.svg?logo=slack&color=yellow" />
+    <a href="https://json-schema.org/slack">
+      <img src="https://img.shields.io/badge/Slack-json--schema-@website.svg?logo=slack&color=yellow" alt="JSON Schema Slack" />
     </a>   
 </p>
 
@@ -46,7 +46,7 @@ This repository has the following structure:
   │    ├── overview               # JSON Schema initiative docs
   │    ├── blog                   # Blog posts
   │    ├── learn                  # JSON Schema docs
-  │    └── implementations        # Various pages to describe tools
+  │    └── tools                  # Various pages to describe tools
   ├── public                      # Data for site metadata and static assets such as images
   ├── next.config.js              # Next.js configuration file
 
