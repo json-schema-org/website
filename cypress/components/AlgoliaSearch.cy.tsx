@@ -25,5 +25,9 @@ describe('AlgoliaSearch Component', () => {
 
     cy.get('.herobtn').trigger('keydown', { key: 'Escape' });
     cy.get('@docSearchClick').should('have.been.calledThrice');
+
+    // Unmount to trigger useEffect cleanup
+    cy.mount(<div />);
+    cy.get('.herobtn').should('not.exist');
   });
 });
