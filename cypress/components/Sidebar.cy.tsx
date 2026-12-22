@@ -2,12 +2,14 @@
 import React from 'react';
 import { SidebarLayout, DocsNav } from '~/components/Sidebar';
 import mockNextRouter, { MockRouter } from '../plugins/mockNextRouterUtils';
+import useStore from '~/store';
 
 describe('Sidebar Component', () => {
   let mockRouter: MockRouter;
 
   beforeEach(() => {
     mockRouter = mockNextRouter();
+    useStore.setState({ overlayNavigation: null });
     // Mock the useTheme hook
     cy.stub(require('next-themes'), 'useTheme').returns({
       resolvedTheme: 'light',
@@ -142,6 +144,127 @@ describe('Sidebar Component', () => {
       cy.viewport(1025, 768);
 
       // Menu should be closed
+      cy.get('.transform.-translate-x-full').should('exist');
+    });
+
+    it('should keep toggle bar clickable to close the mobile menu and position drawer below it', () => {
+      cy.mount(
+        <SidebarLayout>
+          <div data-testid='content'>Test Content</div>
+        </SidebarLayout>,
+      );
+
+      cy.viewport(390, 844);
+
+      cy.get('.lg\\:hidden > div').first().click();
+      cy.get('.transform.-translate-x-0').should('exist');
+      cy.get(
+        '[role="button"][aria-controls="mobile-docs-sidebar-drawer"]',
+      ).should('have.attr', 'aria-expanded', 'true');
+
+      cy.get('.lg\\:hidden')
+        .first()
+        .then(($bar) => {
+          const barRect = $bar[0].getBoundingClientRect();
+          cy.get('#mobile-docs-sidebar-drawer').should(($drawer) => {
+            const drawerRect = $drawer[0].getBoundingClientRect();
+            expect(drawerRect.top).to.be.at.least(Math.floor(barRect.bottom));
+          });
+        });
+
+      cy.get('.lg\\:hidden > div').first().click();
+      cy.get('.transform.-translate-x-full').should('exist');
+      cy.get(
+        '[role="button"][aria-controls="mobile-docs-sidebar-drawer"]',
+      ).should('have.attr', 'aria-expanded', 'false');
+    });
+
+    it('should close mobile menu and restore toggle focus when Escape key is pressed', () => {
+      cy.mount(
+        <SidebarLayout>
+          <div data-testid='content'>Test Content</div>
+        </SidebarLayout>,
+      );
+
+      cy.viewport(390, 844);
+
+      cy.get('.lg\\:hidden > div').first().click();
+      cy.get('.transform.-translate-x-0').should('exist');
+
+      cy.get('#mobile-docs-sidebar-drawer button').first().focus();
+      cy.focused().type('{esc}');
+
+      cy.get('.transform.-translate-x-full').should('exist');
+      cy.get('#mobile-docs-sidebar-drawer')
+        .should('have.css', 'visibility', 'hidden')
+        .and('have.attr', 'aria-hidden', 'true');
+      cy.focused().should(
+        'have.attr',
+        'aria-controls',
+        'mobile-docs-sidebar-drawer',
+      );
+    });
+
+    it('should prevent keyboard focus from entering the closed drawer', () => {
+      cy.mount(
+        <SidebarLayout>
+          <div data-testid='content'>Test Content</div>
+        </SidebarLayout>,
+      );
+
+      cy.viewport(390, 844);
+
+      cy.get('#mobile-docs-sidebar-drawer').should(($drawer) => {
+        expect($drawer).to.have.css('visibility', 'hidden');
+        expect($drawer).to.have.attr('aria-hidden', 'true');
+        if ('inert' in $drawer[0]) {
+          expect(
+            ($drawer[0] as HTMLDivElement & { inert: boolean }).inert,
+          ).to.equal(true);
+        }
+      });
+
+      cy.get('.lg\\:hidden > div').first().click();
+
+      cy.get('#mobile-docs-sidebar-drawer').should(($drawer) => {
+        expect($drawer).to.have.css('visibility', 'visible');
+        expect($drawer).to.have.attr('aria-hidden', 'false');
+        if ('inert' in $drawer[0]) {
+          expect(
+            ($drawer[0] as HTMLDivElement & { inert: boolean }).inert,
+          ).to.equal(false);
+        }
+      });
+
+      cy.get('.lg\\:hidden > div').first().click();
+
+      cy.get('#mobile-docs-sidebar-drawer').should(($drawer) => {
+        expect($drawer).to.have.css('visibility', 'hidden');
+        expect($drawer).to.have.attr('aria-hidden', 'true');
+        if ('inert' in $drawer[0]) {
+          expect(
+            ($drawer[0] as HTMLDivElement & { inert: boolean }).inert,
+          ).to.equal(true);
+        }
+      });
+    });
+
+    it('should close mobile menu when top navigation opens', () => {
+      cy.mount(
+        <SidebarLayout>
+          <div data-testid='content'>Test Content</div>
+        </SidebarLayout>,
+      );
+
+      cy.viewport(390, 844);
+
+      cy.get('.lg\\:hidden > div').first().click();
+      cy.get('.transform.-translate-x-0').should('exist');
+
+      cy.then(() => {
+        useStore.setState({ overlayNavigation: 'docs' });
+      });
+
       cy.get('.transform.-translate-x-full').should('exist');
     });
   });
