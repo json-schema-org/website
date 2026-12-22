@@ -43,75 +43,75 @@ const buildQueryString = (transform: Transform) => {
   }).toString();
 };
 
+const INITIAL_TRANSFORM: Transform = {
+  query: '',
+  sortBy: 'name',
+  sortOrder: 'ascending',
+  groupBy: 'toolingTypes',
+  languages: [],
+  licenses: [],
+  drafts: [],
+  toolingTypes: [],
+  environments: [],
+  showObsolete: 'false',
+  supportsBowtie: 'false',
+};
+
+const parseArrayParam = (param: string | string[] | undefined): string[] => {
+  if (Array.isArray(param)) {
+    return param;
+  }
+  if (typeof param === 'string') {
+    return param.split(',').filter(Boolean);
+  }
+  return [];
+};
+
+const parseTransformFromQuery = (
+  query: Record<string, string | string[] | undefined>,
+): Transform => ({
+  query: (query.query as Transform['query']) || INITIAL_TRANSFORM.query,
+  sortBy: (query.sortBy as Transform['sortBy']) || INITIAL_TRANSFORM.sortBy,
+  sortOrder:
+    (query.sortOrder as Transform['sortOrder']) || INITIAL_TRANSFORM.sortOrder,
+  groupBy: (query.groupBy as Transform['groupBy']) || INITIAL_TRANSFORM.groupBy,
+  languages: parseArrayParam(query.languages) as Transform['languages'],
+  licenses: parseArrayParam(query.licenses) as Transform['licenses'],
+  drafts: parseArrayParam(query.drafts) as Transform['drafts'],
+  toolingTypes: parseArrayParam(
+    query.toolingTypes,
+  ) as Transform['toolingTypes'],
+  environments: parseArrayParam(
+    query.environments,
+  ) as Transform['environments'],
+  showObsolete: query.showObsolete === 'true' ? 'true' : 'false',
+  supportsBowtie: query.supportsBowtie === 'true' ? 'true' : 'false',
+});
+
 export default function useToolsTransform(tools: JSONSchemaTool[]) {
   const router = useRouter();
-  const { query } = router;
 
-  const [transform, setTransform] = useState<Transform>({
-    query: '',
-    sortBy: 'name',
-    sortOrder: 'ascending',
-    groupBy: 'toolingTypes',
-    languages: [],
-    licenses: [],
-    drafts: [],
-    toolingTypes: [],
-    environments: [],
-    showObsolete: 'false',
-    supportsBowtie: 'false',
-  });
+  const [transform, setTransform] = useState<Transform>(INITIAL_TRANSFORM);
 
   useEffect(() => {
     if (!router.isReady) return;
 
-    const parseArrayParam = (
-      param: string | string[] | undefined,
-    ): string[] => {
-      if (Array.isArray(param)) {
-        return param;
-      }
-      if (typeof param === 'string') {
-        return param.split(',').filter(Boolean);
-      }
-      return [];
-    };
-
-    const updatedTransform = {
-      query: (query.query as Transform['query']) || '',
-      sortBy: (query.sortBy as Transform['sortBy']) || 'name',
-      sortOrder: (query.sortOrder as Transform['sortOrder']) || 'ascending',
-      groupBy: (query.groupBy as Transform['groupBy']) || 'toolingTypes',
-      languages: parseArrayParam(query.languages) as Transform['languages'],
-      licenses: parseArrayParam(query.licenses) as Transform['licenses'],
-      drafts: parseArrayParam(query.drafts) as Transform['drafts'],
-      toolingTypes: parseArrayParam(
-        query.toolingTypes,
-      ) as Transform['toolingTypes'],
-      environments: parseArrayParam(
-        query.environments,
-      ) as Transform['environments'],
-      showObsolete: query.showObsolete === 'true' ? 'true' : 'false',
-      supportsBowtie: query.supportsBowtie === 'true' ? 'true' : 'false',
-    } satisfies Transform;
-
+    const updatedTransform = parseTransformFromQuery(router.query);
     const queryString = buildQueryString(updatedTransform);
-    const hash = window.location.hash;
 
-    router.replace(`/tools?${queryString}${hash}`, undefined, {
-      shallow: true,
-    });
-
-    setTransform(updatedTransform);
-  }, [router.isReady]);
-
-  useEffect(() => {
-    if (!router.isReady) return;
-    const { query } = router;
-
-    if (Object.keys(query).length === 0) {
-      resetTransform();
+    if (Object.keys(router.query).length === 0) {
+      const hash = window.location.hash;
+      router.replace(`/tools?${queryString}${hash}`, undefined, {
+        shallow: true,
+      });
     }
-  }, [router]);
+
+    setTransform((prevTransform) =>
+      buildQueryString(prevTransform) === queryString
+        ? prevTransform
+        : updatedTransform,
+    );
+  }, [router.isReady, router.asPath]);
 
   const updateTransform = (update: TransformUpdate) => {
     setTransform((prevTransform) => {
@@ -129,25 +129,7 @@ export default function useToolsTransform(tools: JSONSchemaTool[]) {
   };
 
   const resetTransform = () => {
-    const initialTransform: Transform = {
-      query: '',
-      sortBy: 'name',
-      sortOrder: 'ascending',
-      groupBy: 'toolingTypes',
-      languages: [],
-      licenses: [],
-      drafts: [],
-      toolingTypes: [],
-      environments: [],
-      showObsolete: 'false',
-      supportsBowtie: 'false',
-    };
-
-    const queryString = buildQueryString(initialTransform);
-
-    router.push(`/tools?${queryString}`, undefined, { shallow: true });
-
-    updateTransform(initialTransform);
+    updateTransform(INITIAL_TRANSFORM);
     window.scrollTo(0, 0);
   };
 
