@@ -22,5 +22,8 @@ describe('AlgoliaSearch Component', () => {
 
     cy.get('.herobtn').trigger('keydown', { key: ' ' });
     cy.get('@docSearchClick').should('have.been.calledThrice');
+
+    cy.get('.herobtn').trigger('keydown', { key: 'Escape' });
+    cy.get('@docSearchClick').should('have.been.calledThrice');
   });
 });
