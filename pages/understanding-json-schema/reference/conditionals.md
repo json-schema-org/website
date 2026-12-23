@@ -122,7 +122,7 @@ This has a ``billing_address``, but is missing a ``credit_card``.
 ```
 
 <Infobox label="Draft-specific info">
-Previously to Draft 2019-09, ``dependentRequired`` and
+Prior to Draft 2019-09, ``dependentRequired`` and
    ``dependentSchemas`` were one keyword called ``dependencies``. If
    the dependency value was an array, it would behave like
    ``dependentRequired`` and if the dependency value was a schema, it
@@ -135,7 +135,7 @@ Previously to Draft 2019-09, ``dependentRequired`` and
 
 The `dependentSchemas` keyword conditionally applies a [subschema](../../learn/glossary#subschema) when a
 given property is present. This schema is applied in the same way
-[allOf](../../understanding-json-schema/reference/combining#allof) applies schemas. Nothing is merged or extended. Both
+[allOf](../../understanding-json-schema/reference/combining#allOf) applies schemas. Nothing is merged or extended. Both
 schemas apply independently.
 
 For example, here is another way to write the above:
@@ -188,7 +188,7 @@ This has a ``billing_address``, but is missing a ``credit_card``.  This passes, 
 ```
 
 <Infobox label="Draft-specific info">
-Previously to Draft 2019-09, ``dependentRequired`` and
+Prior to Draft 2019-09, ``dependentRequired`` and
    ``dependentSchemas`` were one keyword called ``dependencies``. If
    the dependency value was an array, it would behave like
    ``dependentRequired`` and if the dependency value was a schema, it

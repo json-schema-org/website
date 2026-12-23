@@ -1,5 +1,5 @@
 import React from 'react';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 
 import fs from 'fs';
 import { getLayout } from '~/components/Sidebar';
@@ -42,9 +42,10 @@ export default function StaticMarkdownPage({ datas }: { datas: DataObject[] }) {
   const fileRenderType = 'tsx';
   return (
     <SectionContext.Provider value={null}>
-      <Head>
-        <title>JSON Schema - keywords</title>
-      </Head>
+      <MetaTags
+        title='JSON Schema - keywords'
+        description='Keywords are the building blocks of JSON Schema and are used to define the structure of a JSON document.'
+      />
       <Headline1>JSON Schema keywords</Headline1>
       <p className='text-slate-600 block leading-7 dark:text-slate-300'>
         Keywords are the building blocks of JSON Schema and they are used to

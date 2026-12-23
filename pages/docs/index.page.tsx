@@ -1,6 +1,6 @@
 import React from 'react';
 import { getLayout } from '~/components/Sidebar';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import { Headline1 } from '~/components/Headlines';
 import { SectionContext } from '~/context';
 import Card from '~/components/Card';
@@ -69,13 +69,10 @@ export default function Welcome() {
   );
   return (
     <SectionContext.Provider value='docs'>
-      <Head>
-        <title>{newTitle}</title>
-        <meta
-          name='description'
-          content='JSON Schema - a declarative language for validating JSON documents'
-        />
-      </Head>
+      <MetaTags
+        title={newTitle}
+        description='JSON Schema - a declarative language for validating JSON documents'
+      />
       <Headline1>{newTitle}</Headline1>
       <p>
         JSON Schema is a declarative language for annotating and validating JSON

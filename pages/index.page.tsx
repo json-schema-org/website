@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import MetaTags from '~/components/MetaTags';
 import { getLayout } from '../components/SiteLayout';
 import { DocSearch } from '@docsearch/react';
 import fs from 'fs';
@@ -46,8 +47,13 @@ export const getStaticProps: GetStaticProps = async () => {
   const remoteICalUrl =
     'https://calendar.google.com/calendar/ical/info%40json-schema.org/public/basic.ics';
   const datesInfo = await fetchRemoteICalFile(remoteICalUrl)
-    .then((icalData: any) => printEventsForNextWeeks(ical.parseICS(icalData)))
-    .catch((error) => console.error('Error:', error));
+    .then((icalData: string | null) =>
+      icalData ? (printEventsForNextWeeks(ical.parseICS(icalData)) ?? []) : [],
+    )
+    .catch((error) => {
+      console.error('Error:', error);
+      return [];
+    });
   return { props: { blogPosts, datesInfo, fallback: false } };
 };
 
@@ -168,6 +174,10 @@ const Home = (props: any) => {
   );
   return (
     <div>
+      <MetaTags
+        title='JSON Schema'
+        description='JSON Schema enables the confident and reliable use of the JSON data format.'
+      />
       <div className='flex flex-col items-center'>
         {/* Hero  */}
         <section className='bg-[linear-gradient(72.68deg,_#002CC4_28.97%,_#5468FF_145.47%)] clip-bottom w-full dark:bg-[linear-gradient(72.68deg,_#002C34_28.97%,_#5468FF_145.47%)]'>
@@ -188,14 +198,14 @@ const Home = (props: any) => {
               >
                 Getting started
               </Link>
-              <Link
-                href='/slack'
+              <a
+                href='https://json-schema.org/slack'
                 target='_blank'
                 rel='noopener noreferrer'
                 className='flex items-center justify-center rounded border-2 border-white dark:border-none hover:bg-blue-700 transition-all duration-300 ease-in-out text-white  w-[194px] h-[40px] font-semibold bg-primary dark:shadow-2xl'
               >
                 Join Slack
-              </Link>
+              </a>
               <AlgoliaSearch />
             </div>
 
@@ -379,7 +389,7 @@ const Home = (props: any) => {
           </div>
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12 mx-auto w-5/6 md:w-3/5 lg:w-5/6'>
             <div className='p-4 w-full mb-6 border border-gray-200 dark:border-none shadow-3xl rounded-[10px] dark:shadow-2xl transition-all duration-300 ease-in-out hover:scale-[1.03] hover:shadow-[0_10px_40px_rgba(0,44,196,0.15)] dark:hover:shadow-[0_10px_40px_rgba(84,104,255,0.2)]'>
-              <Link
+              <a
                 href='https://json-schema.org/slack'
                 target='_blank'
                 rel='noopener noreferrer'
@@ -415,7 +425,7 @@ const Home = (props: any) => {
                   Join our Slack to ask questions, get feedback on your
                   projects, and connect with +5000 practitioners and experts.
                 </p>
-              </Link>
+              </a>
               <button className='w-full lg:w-1/2 rounded border-2 bg-primary hover:bg-blue-700 transition-all duration-300 ease-in-out text-white h-[40px] flex items-center justify-center mx-auto dark:border-none'>
                 <a
                   href='https://json-schema.org/slack'
