@@ -287,6 +287,10 @@ A schema representing an ecommerce system, where `$anchor` is used within the de
 {
   "$id": "https://example.com/ecommerce.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "order": { "$ref": "#OrderSchema" }
+  },
   "$defs": {
     "product": {
       "$anchor": "ProductSchema",
