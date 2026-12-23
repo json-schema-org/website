@@ -1600,6 +1600,27 @@
   license: 'MIT'
   source: 'https://github.com/bcherny/json-schema-to-typescript'
 
+- name: json-schema-typed
+  description: "Fully documented TypeScript types for JSON Schema drafts 07, 2019-09, and 2020-12, with keywords type-checked against each schema's type."
+  toolingTypes: ['documentation']
+  languages: ['JavaScript', 'TypeScript']
+  creators:
+    - name: 'RemyRylan'
+      username: 'RemyRylan'
+      platform: 'github'
+  maintainers:
+    - name: 'RemyRylan'
+      username: 'RemyRylan'
+      platform: 'github'
+  license: 'BSD-3-Clause'
+  source: 'https://github.com/RemyRylan/json-schema-typed/'
+  homepage: 'https://www.npmjs.com/package/json-schema-typed'
+  supportedDialects:
+    draft: ['7', '2019-09', '2020-12']
+  compliance:
+    config:
+      instructions: 'json-schema-typed is a schema-authoring library, not a validator. Import the type for the draft you are writing against (json-schema-typed/2020-12, /2019-09, or /draft-07) so keyword availability and types track the right dialect. Each draft''s keyword set, keyword value types, format and contentEncoding values, and inline documentation are generated from the official JSON Schema specification sources and meta-schemas. Boolean schemas are supported, and keywords are checked against the schema''s type at every nesting level. For instance validation, pair it with a spec-compliant validator; the types impose no constraints beyond the specification.'
+
 - name: Corvus.JsonSchema
   description: 'Generates an idiomatic dotnet type model from JSON Schema files, supporting all JSON Schema features, including property accessors, enumeration, common string `format`, and JSON document building/modification; over low-level `System.Text.Json` types.'
   toolingTypes: ['schema-to-code']
