@@ -125,6 +125,7 @@ export default function Layout({
             // 'z-10 h-screen  xl:rounded-xl pt-4 mx-auto',
           )}
         >
+          <div id='page-top' tabIndex={-1} className='outline-none' />
           <header
             ref={headerRef}
             className={classnames(
@@ -144,8 +145,8 @@ export default function Layout({
             {showMobileNav && <MobileNav topOffset={headerHeight} />}
             {children}
           </div>
-          <ScrollButton />
           <Footer />
+          <ScrollButton />
         </main>
       </div>
     </div>
