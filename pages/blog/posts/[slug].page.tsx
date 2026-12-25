@@ -1,6 +1,6 @@
 import React from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
+import MetaTags from '~/components/MetaTags';
 import { getLayout } from '~/components/SiteLayout';
 import StyledMarkdown, {
   TableOfContentMarkdown,
@@ -13,6 +13,7 @@ import { Headline1 } from '~/components/Headlines';
 import { SectionContext } from '~/context';
 import CarbonAds from '~/components/CarbonsAds';
 import Image from 'next/image';
+import formatBlogDate from '~/lib/formatBlogDate';
 
 export async function getStaticPaths() {
   return getStaticMarkdownPaths('pages/blog/posts');
@@ -28,19 +29,33 @@ export default function StaticMarkdownPage({
   frontmatter: any;
   content: any;
 }) {
-  const date = new Date(frontmatter.date);
   const timeToRead = Math.ceil(readingTime(content).minutes);
+  const authors = (frontmatter.authors || [])
+    .map((author: any) => author?.name)
+    .filter(Boolean);
+  const twitterCreator = frontmatter.authors?.find(
+    (author: any) => author?.twitter,
+  )?.twitter;
 
   return (
     <SectionContext.Provider value='blog'>
-      <Head>
-        <title>{frontmatter.title}</title>
-      </Head>
+      <MetaTags
+        title={frontmatter.title}
+        description={frontmatter.excerpt}
+        markdown={content}
+        image={frontmatter.cover}
+        imageAlt={frontmatter.title}
+        type='article'
+        publishedTime={frontmatter.date}
+        authors={authors}
+        tags={Array.isArray(frontmatter.tags) ? frontmatter.tags : undefined}
+        twitterCreator={twitterCreator}
+      />
       <div className='max-w-[1400px] mx-auto flex flex-col items-center mt-16 dark:bg-slate-800 dark:slate-700 px-4'>
         <div className='flex flex-col pt-6'>
           {frontmatter.date && (
             <div className='text-center text-sm text-slate-500 mt-16'>
-              {date.toLocaleDateString('en-us', {
+              {formatBlogDate(frontmatter.date, {
                 weekday: 'long',
                 year: 'numeric',
                 month: 'long',

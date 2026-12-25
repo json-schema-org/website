@@ -1,5 +1,5 @@
 import React from 'react';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import { getLayout } from '~/components/Sidebar';
 import StyledMarkdown from '~/components/StyledMarkdown';
 import getStaticMarkdownPaths from '~/lib/getStaticMarkdownPaths';
@@ -28,9 +28,11 @@ export default function StaticMarkdownPage({
 
   return (
     <SectionContext.Provider value={frontmatter.section || null}>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags
+        title={newTitle}
+        description={frontmatter.description}
+        markdown={content}
+      />
       <Headline1>{frontmatter.title}</Headline1>
       <StyledMarkdown markdown={content} />
       <NextPrevButton

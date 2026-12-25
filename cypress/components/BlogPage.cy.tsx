@@ -4,7 +4,7 @@ import mockNextRouter, { MockRouter } from '../plugins/mockNextRouterUtils';
 
 const createPost = (type: string, date: string) => ({
   slug: `${type.toLowerCase()}-post`,
-  content: `A short ${type} post.`,
+  readingMinutes: 1,
   frontmatter: {
     title: `${type} post`,
     type,
