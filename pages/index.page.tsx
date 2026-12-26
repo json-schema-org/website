@@ -43,7 +43,11 @@ export const getStaticProps: GetStaticProps = async () => {
         new Date(b.frontmatter.date).getTime() -
         new Date(a.frontmatter.date).getTime(),
     )
-    .slice(0, 5);
+    .slice(0, 1)
+    .map(({ content, ...post }) => ({
+      ...post,
+      readingMinutes: readingTime(content).minutes,
+    }));
   const remoteICalUrl =
     'https://calendar.google.com/calendar/ical/info%40json-schema.org/public/basic.ics';
   const datesInfo = await fetchRemoteICalFile(remoteICalUrl)
@@ -86,7 +90,7 @@ export function AlgoliaSearch() {
 }
 const Home = (props: any) => {
   const blogPosts = props.blogPosts;
-  const timeToRead = Math.ceil(readingTime(blogPosts[0].content).minutes);
+  const timeToRead = Math.ceil(blogPosts[0]?.readingMinutes ?? 0);
   const { resolvedTheme } = useTheme();
 
   const [isClient, setIsClient] = useState(false);

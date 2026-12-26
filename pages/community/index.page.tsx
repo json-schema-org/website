@@ -37,7 +37,11 @@ export const getStaticProps: GetStaticProps = async () => {
       const dateB = new Date(b.frontmatter.date).getTime();
       return dateA < dateB ? 1 : -1;
     })
-    .slice(0, 5);
+    .slice(0, 1)
+    .map(({ content, ...post }) => ({
+      ...post,
+      readingMinutes: readingTime(content).minutes,
+    }));
 
   const remoteICalUrl =
     'https://calendar.google.com/calendar/ical/info%40json-schema.org/public/basic.ics';
@@ -59,9 +63,19 @@ function shuffleArray<T>(array: T[]) {
   return [...array].sort(() => Math.random() - 0.5);
 }
 
+function getSizedAvatarUrl(url: string, size = 100): string {
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set('s', String(size));
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
 export default function CommunityPages(props: any) {
   const blogPosts = props.blogPosts;
-  const timeToRead = Math.ceil(readingTime(blogPosts[0].content).minutes);
+  const timeToRead = Math.ceil(blogPosts[0]?.readingMinutes ?? 0);
 
   const [shuffledContributors, setShuffledContributors] = useState<any[]>([]);
 
@@ -130,12 +144,10 @@ export default function CommunityPages(props: any) {
                     title={avatar.login}
                   >
                     <Image
-                      src={avatar.avatar_url}
+                      src={getSizedAvatarUrl(avatar.avatar_url, 100)}
                       alt={avatar.login}
                       width={35}
                       height={35}
-                      priority={index < 10}
-                      loading={index < 10 ? 'eager' : 'lazy'}
                       quality={75}
                       className='
               sm:w-[40px] md:w-[45px] lg:w-[50px]
