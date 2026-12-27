@@ -1,6 +1,6 @@
 import React from 'react';
 import { getLayout } from '~/components/Sidebar';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import { Headline1 } from '~/components/Headlines';
 import { SectionContext } from '~/context';
 import { DocsHelp } from '~/components/DocsHelp';
@@ -13,9 +13,10 @@ export default function Welcome() {
   const newTitle = 'Guides';
   return (
     <SectionContext.Provider value='learn'>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags
+        title={newTitle}
+        description='Explore JSON Schema guides for modeling, validation, and real-world use cases.'
+      />
       <Headline1>{newTitle}</Headline1>
       <p>
         Welcome to our new Guides section!

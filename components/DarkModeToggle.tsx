@@ -13,13 +13,14 @@ function ListItem({
   'data-test'?: string;
 }) {
   return (
-    <div
+    <button
+      type='button'
       onClick={onClick}
-      className='p-2 hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer rounded-md transition duration-150 flex row gap-2 w-full text-sm'
+      className='p-2 hover:bg-gray-200 dark:hover:bg-gray-700 focus-visible:bg-gray-200 dark:focus-visible:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer rounded-md transition duration-150 flex row gap-2 w-full text-sm text-left'
       data-test={dataTest}
     >
       {children}
-    </div>
+    </button>
   );
 }
 
@@ -48,6 +49,22 @@ export default function DarkModeToggle() {
   }, [theme, resolvedTheme]);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape' && showSelect) {
+      setShowSelect(false);
+      menuButtonRef.current?.focus();
+    }
+  };
+
+  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && !event.currentTarget.contains(next)) {
+      setShowSelect(false);
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -79,11 +96,14 @@ export default function DarkModeToggle() {
   const handleSelectTheme = (selectedTheme: 'system' | 'light' | 'dark') => {
     setTheme(selectedTheme);
     setShowSelect(false);
+    menuButtonRef.current?.focus();
   };
 
   return (
     <div
       ref={dropdownRef}
+      onKeyDown={handleKeyDown}
+      onBlur={handleBlur}
       className='relative flex h-10 items-center dark-mode-toggle-container'
       data-resolved-theme={resolvedTheme ?? ''}
     >
@@ -113,12 +133,12 @@ export default function DarkModeToggle() {
         </button>
         <button
           type='button'
+          ref={menuButtonRef}
           onClick={() => setShowSelect((open) => !open)}
           className='rounded-r-md dark:hover:bg-gray-700 px-1.5 py-1.5 hover:bg-gray-100 transition duration-150'
           data-test='theme-menu-button'
           aria-label='Choose theme'
           aria-expanded={showSelect}
-          aria-haspopup='menu'
         >
           <svg
             width='12'
@@ -143,7 +163,6 @@ export default function DarkModeToggle() {
         className={`absolute right-0 top-10 p-2 bg-white dark:bg-gray-800 rounded-lg border dark:border-gray-700 z-10 w-max ${
           showSelect ? 'block' : 'hidden'
         }`}
-        tabIndex={0}
         data-test='theme-dropdown'
       >
         <ListItem

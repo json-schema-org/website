@@ -1,6 +1,6 @@
 import React from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
+import MetaTags from '~/components/MetaTags';
 import { getLayout } from '~/components/SiteLayout';
 import StyledMarkdown, {
   TableOfContentMarkdown,
@@ -30,12 +30,27 @@ export default function StaticMarkdownPage({
   content: any;
 }) {
   const timeToRead = Math.ceil(readingTime(content).minutes);
+  const authors = (frontmatter.authors || [])
+    .map((author: any) => author?.name)
+    .filter(Boolean);
+  const twitterCreator = frontmatter.authors?.find(
+    (author: any) => author?.twitter,
+  )?.twitter;
 
   return (
     <SectionContext.Provider value='blog'>
-      <Head>
-        <title>{frontmatter.title}</title>
-      </Head>
+      <MetaTags
+        title={frontmatter.title}
+        description={frontmatter.excerpt}
+        markdown={content}
+        image={frontmatter.cover}
+        imageAlt={frontmatter.title}
+        type='article'
+        publishedTime={frontmatter.date}
+        authors={authors}
+        tags={Array.isArray(frontmatter.tags) ? frontmatter.tags : undefined}
+        twitterCreator={twitterCreator}
+      />
       <div className='max-w-[1400px] mx-auto flex flex-col items-center mt-16 dark:bg-slate-800 dark:slate-700 px-4'>
         <div className='flex flex-col pt-6'>
           {frontmatter.date && (

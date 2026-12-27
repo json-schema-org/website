@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import MetaTags from '~/components/MetaTags';
 import { getLayout } from '~/components/SiteLayout';
 import { SectionContext } from '~/context';
 import imageData from '~/data/community-users.json';
@@ -77,6 +78,10 @@ export default function CommunityPages(props: any) {
 
   return (
     <SectionContext.Provider value='community'>
+      <MetaTags
+        title='JSON Schema - Community'
+        description='Join the JSON Schema community! Connect on Slack, attend weekly office hours, explore events, and contribute to the specification and tooling.'
+      />
       <div
         className='max-w-screen-xl block px-4 sm:px-6 lg:px-8 mx-auto w-full'
         data-testid='Container-main'
@@ -213,14 +218,14 @@ export default function CommunityPages(props: any) {
                   projects, and connect with +5000 practitioners and experts.
                 </h2>
                 <div className='mt-10'>
-                  <Link
-                    href='/slack'
+                  <a
+                    href='https://json-schema.org/slack'
                     target='_blank'
                     rel='noopener noreferrer'
                     className='bg-blue-700 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded block md:inline-block focus:outline-none'
                   >
                     Join Slack
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>

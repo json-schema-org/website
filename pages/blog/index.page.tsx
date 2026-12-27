@@ -1,7 +1,7 @@
 /* eslint-disable linebreak-style */
 import React, { useState, useEffect, useRef } from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
+import MetaTags from '~/components/MetaTags';
 import fs from 'fs';
 import { getLayout } from '~/components/SiteLayout';
 import matter from 'gray-matter';
@@ -60,7 +60,10 @@ export async function getStaticProps({ query }: { query: any }) {
 
   return {
     props: {
-      blogPosts,
+      blogPosts: blogPosts.map(({ content, ...post }) => ({
+        ...post,
+        readingMinutes: readingTime(content).minutes,
+      })),
       filterTag,
     },
   };
@@ -134,6 +137,7 @@ export default function StaticMarkdownPage({
       }
     }
     setCurrentFilterTags(newTags);
+    setCurrentPage(1);
     if (newTags.includes('All')) {
       history.replaceState(null, '', '/blog');
     } else {
@@ -181,9 +185,7 @@ export default function StaticMarkdownPage({
   });
 
   const recentBlog = postsSortedByDate;
-  const timeToRead = Math.ceil(
-    readingTime(recentBlog[0]?.content || '').minutes,
-  );
+  const timeToRead = Math.ceil(recentBlog[0]?.readingMinutes ?? 0);
 
   // Collect all unique categories across posts.
   const allTagsSet = new Set<string>();
@@ -221,9 +223,10 @@ export default function StaticMarkdownPage({
   return (
     // @ts-ignore
     <SectionContext.Provider value='blog'>
-      <Head>
-        <title>JSON Schema Blog</title>
-      </Head>
+      <MetaTags
+        title='JSON Schema Blog'
+        description='Read the latest news, case studies, engineering deep dives, and community updates from the JSON Schema team.'
+      />
       <div className='max-w-[1400px] mx-auto overflow-x-hidden flex flex-col items-center mt-0 sm:mt-10'>
         {recentBlog[0] && (
           <div className='relative w-full h-[500px] sm:h-[400px] bg-black clip-bottom mt-1.5 flex flex-col items-center justify-start dark:bg-slate-700'>
@@ -329,8 +332,8 @@ export default function StaticMarkdownPage({
         {/* Blog Posts Grid */}
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6 grid-flow-row mb-16 bg-white dark:bg-slate-800 mx-auto p-4'>
           {currentPagePosts.map((blogPost: any, idx: number) => {
-            const { frontmatter, content } = blogPost;
-            const postTimeToRead = Math.ceil(readingTime(content).minutes);
+            const { frontmatter } = blogPost;
+            const postTimeToRead = Math.ceil(blogPost.readingMinutes);
 
             return (
               <section key={blogPost.slug}>

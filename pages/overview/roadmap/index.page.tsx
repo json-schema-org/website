@@ -1,7 +1,7 @@
 import React from 'react';
 import { DocsHelp } from '~/components/DocsHelp';
 import { getLayout } from '~/components/Sidebar';
-import Head from 'next/head';
+import MetaTags from '~/components/MetaTags';
 import { Headline1 } from '~/components/Headlines';
 import { SectionContext } from '~/context';
 import roadmap from '~/data/roadmap.json';
@@ -39,9 +39,10 @@ export default function Roadmap() {
 
   return (
     <SectionContext.Provider value='docs'>
-      <Head>
-        <title>{newTitle}</title>
-      </Head>
+      <MetaTags
+        title={newTitle}
+        description='Explore the JSON Schema project roadmap and key long-term objectives.'
+      />
       <Headline1>{newTitle}</Headline1>
       <div className='text-md'>
         Our "Roadmap" section displays our key objectives for the long term.

@@ -91,9 +91,11 @@ const GettingStarted = () => {
       setFetchedSchema(schData);
       setInstances(selectedSchema.instances);
 
-      const instResp = await fetch(selectedSchema.instances[0].file);
+      const selectedInstance = selectedSchema.instances[0];
+      const instResp = await fetch(selectedInstance.file);
       const instData = await instResp.json();
       setFetchedInstance(instData);
+      setDetails([selectedInstance.details, selectedInstance.valid]);
     } else {
       setInstances([]);
       setFetchedSchema(null!);

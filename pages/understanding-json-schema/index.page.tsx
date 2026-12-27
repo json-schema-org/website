@@ -1,5 +1,6 @@
 import React from 'react';
 import { getLayout } from '~/components/Sidebar';
+import MetaTags from '~/components/MetaTags';
 import fs from 'fs';
 import matter from 'gray-matter';
 import StyledMarkdown from '~/components/StyledMarkdown';
@@ -29,6 +30,10 @@ export default function ContentExample({
   const fileRenderType = '_indexmd';
   return (
     <SectionContext.Provider value='docs'>
+      <MetaTags
+        title='JSON Schema - Understanding JSON Schema'
+        markdown={blocks[0]}
+      />
       <StyledMarkdown markdown={blocks[0]} />
       <NextPrevButton
         prevLabel='JSON Schema Keywords'

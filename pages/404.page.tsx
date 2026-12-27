@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
+import MetaTags from '~/components/MetaTags';
 
 const Logo = () => {
   const { resolvedTheme } = useTheme();
@@ -27,6 +28,11 @@ const Logo = () => {
 export default function PageNotFound() {
   return (
     <div className='h-screen w-full flex flex-col gap-8 items-center justify-center font-semibold text-center'>
+      <MetaTags
+        title='JSON Schema - Page Not Found'
+        description="The page you were looking for doesn't exist."
+        noindex
+      />
       <Logo />
       <h1 className='leading-header text-h1 hidden lg:block'>
         404 - Page Not Found!
