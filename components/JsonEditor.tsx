@@ -629,7 +629,17 @@ export default function JsonEditor({
               return allPathDecorationsMap[stringPath] || [];
             }}
             renderLeaf={(props: any) => {
-              const { leaf, children, attributes } = props;
+              const { leaf, text, children, attributes } = props;
+
+              if (text.text === '') {
+                return (
+                  <span className='pb-2 whitespace-pre' {...attributes}>
+                    <span data-slate-zero-width='n' data-slate-length={0}>
+                      <br />
+                    </span>
+                  </span>
+                );
+              }
               const textStyles: undefined | string = (() => {
                 if (
                   [
