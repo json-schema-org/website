@@ -17,12 +17,36 @@ describe('Blog page', () => {
   });
 
   it('filters blog posts by category and resets to All', () => {
-    cy.get('button[value="Engineering"]').click();
-    cy.location('search').should('eq', '?type=Engineering');
-    cy.contains(/Page 1 of \d+/).should('be.visible');
+    cy.contains(/Page 1 of \d+/)
+      .invoke('text')
+      .then((initialText) => {
+        const initialTotalPages = Number.parseInt(
+          initialText.replace(/^Page \d+ of /, ''),
+          10,
+        );
+        expect(initialTotalPages).to.be.greaterThan(1);
 
-    cy.get('button[value="All"]').click();
-    cy.location('search').should('eq', '');
-    cy.contains(/Page 1 of \d+/).should('be.visible');
+        cy.get('button[value="Engineering"]').click();
+        cy.location('search').should('eq', '?type=Engineering');
+        cy.contains(/Page 1 of \d+/).should(($el) => {
+          const filteredTotalPages = Number.parseInt(
+            $el.text().replace(/^Page \d+ of /, ''),
+            10,
+          );
+          expect(filteredTotalPages).to.be.greaterThan(0);
+          expect(filteredTotalPages).to.be.lessThan(initialTotalPages);
+        });
+        cy.get('section a[href^="/blog/posts/"]')
+          .should('have.length.greaterThan', 0)
+          .each(($card) => {
+            cy.wrap($card)
+              .contains('div', /^Engineering$/)
+              .should('exist');
+          });
+
+        cy.get('button[value="All"]').click();
+        cy.location('search').should('eq', '');
+        cy.contains(`Page 1 of ${initialTotalPages}`).should('be.visible');
+      });
   });
 });

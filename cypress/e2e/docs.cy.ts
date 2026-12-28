@@ -7,7 +7,7 @@ describe('Docs and Learn sidebar navigation', () => {
     cy.visit('/docs');
     cy.contains('h1', 'Welcome').should('be.visible');
 
-    cy.get('.sticky #sidebar')
+    cy.get('[data-test="desktop-sidebar"]')
       .contains('a', 'What is JSON Schema?')
       .should('be.visible')
       .click();
@@ -20,7 +20,7 @@ describe('Docs and Learn sidebar navigation', () => {
     cy.visit('/learn');
     cy.contains('h1', 'Get Started').should('be.visible');
 
-    cy.get('.sticky #sidebar')
+    cy.get('[data-test="desktop-sidebar"]')
       .contains('a', 'JSON Schema glossary')
       .should('be.visible')
       .click();
