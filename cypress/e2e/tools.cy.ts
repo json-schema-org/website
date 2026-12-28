@@ -12,14 +12,14 @@ describe('Tools page', () => {
     cy.contains('h1', 'JSON Schema Tooling').should('be.visible');
     cy.location('search').should('include', 'groupBy=toolingTypes');
 
-    cy.contains('button', 'Filters').click();
+    cy.contains('button', /^Filters$/).click();
     cy.get('input[name="query"]').should('be.visible').type('JsonSchema.Net');
-    cy.contains('button', 'Apply Filters').click();
+    cy.contains('button', /^Apply Filters$/).click();
 
     cy.location('search').should('include', 'query=JsonSchema.Net');
-    cy.contains('table:visible tr', 'JsonSchema.Net').should('be.visible');
+    cy.contains('table:visible td', 'JsonSchema.Net').should('be.visible');
 
-    cy.contains('table:visible tr', 'JsonSchema.Net').click();
+    cy.contains('table:visible td', 'JsonSchema.Net').click();
     cy.contains('h2', 'JsonSchema.Net').should('be.visible');
     cy.contains('https://github.com/gregsdennis/json-everything').should(
       'be.visible',
@@ -28,17 +28,17 @@ describe('Tools page', () => {
     cy.get('body').type('{esc}');
     cy.contains('h2', 'JsonSchema.Net').should('not.exist');
 
-    cy.contains('button', 'Filters').click();
-    cy.contains('button', 'Clear Filters').click();
+    cy.contains('button', /^Filters$/).click();
+    cy.contains('button', /^Clear Filters$/).click();
     cy.location('search').should('include', 'query=');
     cy.location('search').should('not.include', 'JsonSchema.Net');
   });
 
   it('hydrates filter state from URL query parameters', () => {
     cy.visit('/tools?query=JsonSchema.Net');
-    cy.contains('table:visible tr', 'JsonSchema.Net').should('be.visible');
+    cy.contains('table:visible td', 'JsonSchema.Net').should('be.visible');
 
-    cy.contains('button', 'Filters').click();
+    cy.contains('button', /^Filters$/).click();
     cy.get('input[name="query"]').should('have.value', 'JsonSchema.Net');
   });
 });
