@@ -28,7 +28,7 @@ describe('Blog page', () => {
 
         cy.get('button[value="Engineering"]').click();
         cy.location('search').should('eq', '?type=Engineering');
-        cy.contains(/Page 1 of \d+/).should(($el) => {
+        cy.contains('span', /Page 1 of \d+/).should(($el) => {
           const filteredTotalPages = Number.parseInt(
             $el.text().replace(/^Page \d+ of /, ''),
             10,
