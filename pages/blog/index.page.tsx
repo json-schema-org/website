@@ -1,4 +1,3 @@
-/* istanbul ignore file */
 /* eslint-disable linebreak-style */
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
