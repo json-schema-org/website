@@ -363,6 +363,15 @@ describe('JSON Editor Component', () => {
     // Should still render without crashing
     cy.get('[data-test="json-editor"]').should('exist');
   });
+  // Regression test for #2786: slate-react's own blank line markup depends on
+  // the user agent, which caused hydration errors on Android and iOS.
+  it('should render the same markup for blank lines on every device', () => {
+    cy.mount(<JsonEditor initialCode={'{\n\n}'} />);
+
+    cy.get('[data-slate-zero-width]')
+      .should('have.length', 1)
+      .and('have.html', '<br>');
+  });
 
   // Test code with only whitespace
   it('should handle whitespace-only code', () => {
