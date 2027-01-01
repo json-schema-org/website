@@ -107,7 +107,6 @@ describe('sanitizeMarkdownHtmlProps', () => {
       'xlink:href': 'https://example.com/icon.svg',
       alt: 'diagram',
       className: 'rounded',
-      srcSet: true,
     });
   });
 });
@@ -332,11 +331,14 @@ describe('StyledMarkdownBlock', () => {
     ).should('not.exist');
     cy.get('[data-cy=markdown] iframe[src^="javascript:"]').should('not.exist');
     cy.get('[data-cy=markdown] iframe[srcdoc]').should('not.exist');
-    cy.get('[data-cy=markdown] iframe')
-      .should('have.length', 1)
-      .and('have.attr', 'src', 'https://example.com/embed')
-      .and('have.attr', 'sandbox', '')
-      .and('not.have.attr', 'allow');
+    cy.get('[data-cy=markdown] iframe').should('have.length', 1);
+    cy.get('[data-cy=markdown] iframe').should(
+      'have.attr',
+      'src',
+      'https://example.com/embed',
+    );
+    cy.get('[data-cy=markdown] iframe').should('have.attr', 'sandbox', '');
+    cy.get('[data-cy=markdown] iframe').should('not.have.attr', 'allow');
     cy.get('[data-cy=markdown] svg').should('exist');
     cy.get('[data-cy=markdown] path').should('exist');
     cy.get('[data-cy=markdown] img[alt="bad image"]').should(
