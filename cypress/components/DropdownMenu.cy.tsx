@@ -62,19 +62,19 @@ describe('DropdownMenu Component', () => {
     );
 
     // Initially arrow should point down
-    cy.get('#arrow')
+    cy.get('.dropdown-arrow')
       .should('have.attr', 'style')
       .and('include', 'rotate(0deg)');
 
     // Click to open
     cy.get('button').click();
-    cy.get('#arrow')
+    cy.get('.dropdown-arrow')
       .should('have.attr', 'style')
       .and('include', 'rotate(180deg)');
 
     // Click to close
     cy.get('button').click();
-    cy.get('#arrow')
+    cy.get('.dropdown-arrow')
       .should('have.attr', 'style')
       .and('include', 'rotate(0deg)');
   });
