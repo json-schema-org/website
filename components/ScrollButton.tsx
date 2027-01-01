@@ -12,7 +12,7 @@ export default function ScrollButton() {
     const handleScroll = () => {
       const { innerHeight, scrollY } = window;
       const scrollHeight = document.documentElement.scrollHeight;
-      const isLongPage = scrollHeight > innerHeight * 2.5;
+      const isLongPage = scrollHeight > Math.min(innerHeight * 2.5, 3000);
       const canScrollUp = scrollY > 150;
 
       if (!isLongPage) {
