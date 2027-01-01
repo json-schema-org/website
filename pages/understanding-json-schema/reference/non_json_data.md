@@ -113,7 +113,7 @@ The value of `contentSchema` must be a valid JSON schema that you can use to def
 
 ## Full example
 
-The following schema indicates that a string contains a JSON object encoded using Base64:
+The following schema describes a Base64-encoded JSON object stored in the `data` property:
 
 ```json
 // props { "isSchema": true }
@@ -143,11 +143,14 @@ The following schema indicates that a string contains a JSON object encoded usin
 ```
 ```json
 // props { "indent": true, "valid": true }
-"eyJuYW1lIjoiSm9obiBEb2UiLCJ0b21lIjoiMjUifQ=="
+{
+  "data": "eyJuYW1lIjoiSm9obiBEb2UiLCJhZ2UiOjI1fQ=="
+}
 ```
 
+The decoded value of `data`, which an application can validate against `contentSchema`, is:
+
 ```json
-// props { "indent": true, "valid": true }
 {
   "name": "John Doe",
   "age": 25
