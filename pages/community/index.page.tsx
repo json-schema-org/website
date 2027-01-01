@@ -13,6 +13,8 @@ import Card from '~/components/Card';
 import Image from 'next/image';
 import ical from 'node-ical';
 import {
+  CalendarEvent,
+  JSON_SCHEMA_CALENDAR_ICAL_URL,
   fetchRemoteICalFile,
   printEventsForNextWeeks,
 } from '../../lib/calendarUtils';
@@ -39,10 +41,8 @@ export const getStaticProps: GetStaticProps = async () => {
     })
     .slice(0, 5);
 
-  const remoteICalUrl =
-    'https://calendar.google.com/calendar/ical/info%40json-schema.org/public/basic.ics';
-  const datesInfo = await fetchRemoteICalFile(remoteICalUrl)
-    .then((icalData: any) =>
+  const datesInfo = await fetchRemoteICalFile(JSON_SCHEMA_CALENDAR_ICAL_URL)
+    .then((icalData: string | null) =>
       icalData ? printEventsForNextWeeks(ical.parseICS(icalData)) : [],
     )
     .catch(() => []);
@@ -278,27 +278,38 @@ export default function CommunityPages(props: any) {
                 <h2 className='text-center dark:text-white text-primary text-[2rem] font-bold '>
                   Upcoming events
                 </h2>
-                {props.datesInfo.map((event: any, index: any) => (
-                  <div
-                    key={index}
-                    className='mx-auto gap-2 group-hover:bg-white dark:bg-slate-900/50 dark:group-hover:bg-slate-800  bg-slate-100 h-[90px] max-md:h-[120px]  max-sm:h-auto  w-full rounded-lg flex flex-row justify-between  items-center p-2 mt-2'
-                  >
-                    <div
-                      className={`h-[70px] w-1/3 rounded-lg text-center grid items-center bg-index-${index}`}
-                    >
-                      <p className='text-[2rem] dark:text-white'>{event.day}</p>
-                    </div>
-                    <div className='h-[70px] max-md:h-[120px]   max-sm:h-auto w-2/3  rounded-lg grid items-center px-2'>
-                      <p className='text-[12px]  dark:text-white'>
-                        <b className='text-blue-700'>{event.title}</b>
-                        <br />
-                        <span>
-                          {event.time}({event.timezone})
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                {(props.datesInfo ?? []).length > 0 ? (
+                  (props.datesInfo ?? []).map(
+                    (event: CalendarEvent, index: number) => (
+                      <div
+                        key={index}
+                        className='mx-auto gap-2 group-hover:bg-white dark:bg-slate-900/50 dark:group-hover:bg-slate-800  bg-slate-100 h-[90px] max-md:h-[120px]  max-sm:h-auto  w-full rounded-lg flex flex-row justify-between  items-center p-2 mt-2'
+                      >
+                        <div
+                          className={`h-[70px] w-1/3 rounded-lg text-center grid items-center bg-index-${index}`}
+                        >
+                          <p className='text-[2rem] dark:text-white'>
+                            {event.day}
+                          </p>
+                        </div>
+                        <div className='h-[70px] max-md:h-[120px]   max-sm:h-auto w-2/3  rounded-lg grid items-center px-2'>
+                          <p className='text-[12px]  dark:text-white'>
+                            <b className='text-blue-700'>{event.title}</b>
+                            <br />
+                            <span>
+                              {event.time} ({event.timezone})
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+                    ),
+                  )
+                ) : (
+                  <p className='text-sm text-slate-600 dark:text-slate-300 text-center my-4'>
+                    No upcoming events scheduled right now. View the calendar
+                    for updates.
+                  </p>
+                )}
               </div>
             </div>
           </div>
