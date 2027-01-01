@@ -201,4 +201,43 @@ describe('ScrollButton Component', () => {
       .should('have.class', 'right-4');
     cy.get('[data-test="scroll-button"]').parent().should('have.class', 'z-40');
   });
+  it('should keep keyboard focus while the page scrolls through the 50-150px band', () => {
+    cy.window().scrollTo(0, 400);
+    cy.wait(100);
+    cy.get('body').trigger('keydown', { key: 'Tab', force: true });
+    cy.get('[data-test="scroll-button"]').focus();
+    cy.get('[data-test="scroll-button"]').should('have.focus');
+
+    cy.window().scrollTo(0, 100);
+    cy.wait(100);
+    cy.get('[data-test="scroll-button"]').should('exist').and('have.focus');
+
+    cy.window().scrollTo(0, 0);
+    cy.wait(100);
+    cy.get('[data-test="scroll-button"]')
+      .should('have.focus')
+      .and('have.attr', 'aria-label', 'Scroll to bottom');
+  });
+  it('should reset focus to the start of the page after a keyboard scroll to top', () => {
+    cy.mount(
+      <div style={{ height: `${LONG_PAGE_HEIGHT}px` }}>
+        <div id='page-top' tabIndex={-1} />
+        <a href='#first' data-test='first-link'>
+          First link
+        </a>
+        <ScrollButton />
+      </div>,
+    );
+
+    cy.window().scrollTo(0, 400);
+    cy.wait(100);
+    cy.get('[data-test="scroll-button"]').focus();
+    cy.realPress('Enter');
+    cy.window().its('scrollY').should('be.lessThan', 400);
+    cy.focused().should('have.id', 'page-top');
+
+    cy.get('#page-top').should('have.focus');
+    cy.realPress('Tab');
+    cy.get('[data-test="first-link"]').should('have.focus');
+  });
 });

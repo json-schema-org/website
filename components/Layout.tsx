@@ -125,6 +125,7 @@ export default function Layout({
             // 'z-10 h-screen  xl:rounded-xl pt-4 mx-auto',
           )}
         >
+          <div id='page-top' tabIndex={-1} className='outline-none' />
           <header
             ref={headerRef}
             className={classnames(
@@ -144,8 +145,8 @@ export default function Layout({
             {showMobileNav && <MobileNav topOffset={headerHeight} />}
             {children}
           </div>
-          <ScrollButton />
           <Footer />
+          <ScrollButton />
         </main>
       </div>
     </div>
@@ -304,7 +305,7 @@ const MainNavigation = () => {
         <Button
           asChild
           data-testid='Button-link'
-          className='cursor-pointer hidden lg:flex bg-primary hover:bg-blue-700 text-white transition-all duration-500 ease-in-out rounded-md px-3 text-sm font-medium tracking-heading py-2.5 ml-2'
+          className='cursor-pointer hidden lg:flex bg-primary hover:bg-blue-700 text-white transition-all duration-500 ease-in-out rounded-md px-3 text-sm font-medium tracking-heading py-2.5 ml-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-900 focus-visible:ring-offset-white dark:focus-visible:ring-white dark:focus-visible:ring-offset-slate-800'
         >
           <a
             target='_blank'
