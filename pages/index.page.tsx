@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import MetaTags from '~/components/MetaTags';
 import { getLayout } from '../components/SiteLayout';
 import { DocSearch } from '@docsearch/react';
@@ -58,21 +58,31 @@ export const getStaticProps: GetStaticProps = async () => {
 };
 
 export function AlgoliaSearch() {
+  const containerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const customButton = document.querySelector('.herobtn');
-    const docSearchButton = document.querySelector(
+    const customButton = containerRef.current;
+    const docSearchButton = customButton?.querySelector(
       '.DocSearch-Button',
-    ) as HTMLButtonElement;
+    ) as HTMLButtonElement | null;
 
     if (customButton && docSearchButton) {
-      customButton.addEventListener('click', () => {
+      const handleClick = (e: MouseEvent) => {
+        if (docSearchButton.contains(e.target as Node)) return;
         docSearchButton.click();
-      });
+      };
+      customButton.addEventListener('click', handleClick);
+      return () => {
+        customButton.removeEventListener('click', handleClick);
+      };
     }
   }, []);
 
   return (
-    <div className='flex herobtn items-center justify-center font-semibold w-[194px] h-[40px] rounded border-2 border-white dark:border-none hover:bg-blue-700 transition-all duration-300 ease-in-out text-white bg-primary mx-auto dark:shadow-2xl cursor-pointer'>
+    <div
+      ref={containerRef}
+      className='flex herobtn items-center justify-center font-semibold w-[194px] h-[40px] rounded border-2 border-white dark:border-none hover:bg-blue-700 transition-all duration-300 ease-in-out text-white bg-primary mx-auto dark:shadow-2xl cursor-pointer focus-within:ring-2 focus-within:ring-white'
+    >
       <div className='flex flex-row justify-center items-center mr-4'>
         <DocSearch
           appId={algoliaAppId}
