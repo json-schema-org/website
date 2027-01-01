@@ -106,12 +106,45 @@ export default function getScopesOfParsedJsonSchema(
       },
     );
   } else if (parsedJsonSchema.type === 'array') {
-    scopes.push(
-      ...getScopesOfParsedJsonSchema(
+    if (Array.isArray(parsedJsonSchema.items)) {
+      appendSchemaArray(
+        scopes,
         parsedJsonSchema.items,
         `${jsonPath}['items']`,
         seen,
-      ),
+      );
+    } else {
+      scopes.push(
+        ...getScopesOfParsedJsonSchema(
+          parsedJsonSchema.items,
+          `${jsonPath}['items']`,
+          seen,
+        ),
+      );
+    }
+    appendSchemaArray(
+      scopes,
+      parsedJsonSchema.prefixItems,
+      `${jsonPath}['prefixItems']`,
+      seen,
+    );
+  }
+
+  // Tuple keywords are valid when `type` is omitted.
+  if (parsedJsonSchema.type !== 'array') {
+    if (Array.isArray(parsedJsonSchema.items)) {
+      appendSchemaArray(
+        scopes,
+        parsedJsonSchema.items,
+        `${jsonPath}['items']`,
+        seen,
+      );
+    }
+    appendSchemaArray(
+      scopes,
+      parsedJsonSchema.prefixItems,
+      `${jsonPath}['prefixItems']`,
+      seen,
     );
   }
 
