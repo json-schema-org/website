@@ -353,7 +353,7 @@ export const DocsNav = ({
   }, [resolvedTheme]);
 
   return (
-    <div id='sidebar' className='lg:mt-8 w-4/5 mx-auto lg:ml-4'>
+    <div className='lg:mt-8 w-4/5 mx-auto lg:ml-4'>
       {/* Introduction */}
       <Collapsible
         open={active.getDocs}
@@ -392,7 +392,7 @@ export const DocsNav = ({
                 width: '25px',
                 height: '25px',
               }}
-              id='arrow'
+              className='sidebar-arrow'
               xmlns='http://www.w3.org/2000/svg'
               fill='none'
               height='25'
@@ -499,7 +499,7 @@ export const DocsNav = ({
                 width: '25px',
                 height: '25px',
               }}
-              id='arrow'
+              className='sidebar-arrow'
               xmlns='http://www.w3.org/2000/svg'
               fill='none'
               height='25'
@@ -603,7 +603,7 @@ export const DocsNav = ({
                 width: '25px',
                 height: '25px',
               }}
-              id='arrow'
+              className='sidebar-arrow'
               xmlns='http://www.w3.org/2000/svg'
               fill='none'
               height='25'
@@ -676,7 +676,7 @@ export const DocsNav = ({
                 width: '25px',
                 height: '25px',
               }}
-              id='arrow'
+              className='sidebar-arrow'
               xmlns='http://www.w3.org/2000/svg'
               fill='none'
               height='25'
@@ -850,8 +850,7 @@ export const DocsNav = ({
               </div>
             </div>
             <svg
-              id='arrow'
-              className='arrow'
+              className='sidebar-arrow arrow'
               style={{
                 transform: active.getSpecification
                   ? 'rotate(180deg)'
