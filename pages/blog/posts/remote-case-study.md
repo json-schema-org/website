@@ -35,7 +35,7 @@ JSON Schema was designed specifically for JSON data validation, but that hasn't 
 
 "All of that is now being solved with JSON Schemas," continued Sandrina. They worked on JSON Schema for forms and validation initially in their Development Foundations team, and later as part of the company's "Onboarding" vertical. Their onboarding process, which requires a lot of data, has to be the best experience possible to avoid incompletion, without compromising data safety or accuracy.
 
-Remote decided to create their [own form generation tool](https://remote.com/blog/json-schema-forms-guide), allowing them to layer on additional custom keywords in JSON Schema related to the presentation of form fields as needed. "After deep research with proof of concepts, taking into account the critical nature of forms in our core product, we decided to take a leap of faith… " The first version of this library has very recently been open-sourced, so you can try it today! Go check [@remoteoss/json-schema-form](https://github.com/remoteoss/json-schema-form)!
+Remote decided to create their [own form generation tool](https://engineering.remote.com/blog/json-schema-forms-guide/), allowing them to layer on additional custom keywords in JSON Schema related to the presentation of form fields as needed. "After deep research with proof of concepts, taking into account the critical nature of forms in our core product, we decided to take a leap of faith… " The first version of this library has very recently been open-sourced, so you can try it today! Go check [@remoteoss/json-schema-form](https://github.com/remoteoss/json-schema-form)!
 
 <figure class="mt-10">
   <img class="rounded-lg" src="/img/posts/2023/remote-case-study/blog-image.webp"/>
