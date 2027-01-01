@@ -69,7 +69,7 @@ export default function DropdownMenu({
                 transition: 'all 0.2s linear',
                 cursor: 'pointer',
               }}
-              id='arrow'
+              className='dropdown-arrow'
               xmlns='http://www.w3.org/2000/svg'
               fill='none'
               height='32'
