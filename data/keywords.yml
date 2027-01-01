@@ -92,7 +92,7 @@
   links:
     - url: 'https://json-schema.org/understanding-json-schema/reference/array#unevaluateditems'
       title: Unevaluated Items
-    - url: 'https://json-schema.org/understanding-json-schema/reference/combining#schema-composition'
+    - url: 'https://json-schema.org/understanding-json-schema/reference/combining#allOf'
       title: Schema Composition
     - url: 'https://json-schema.org/draft/2020-12/json-schema-core#name-allof'
       title: Draft 2020-12
@@ -102,7 +102,7 @@
   links:
     - url: 'https://json-schema.org/understanding-json-schema/reference/array#unevaluateditems'
       title: Unevaluated Items
-    - url: 'https://json-schema.org/understanding-json-schema/reference/combining#schema-composition'
+    - url: 'https://json-schema.org/understanding-json-schema/reference/combining#anyOf'
       title: Schema Composition
     - url: 'https://json-schema.org/draft/2020-12/json-schema-core#name-anyof'
       title: Draft 2020-12
@@ -148,7 +148,7 @@
   vocabulary: [Applicator]
   learnjsonschemalink: 'https://www.learnjsonschema.com/2020-12/applicator/not'
   links:
-    - url: 'https://json-schema.org/understanding-json-schema/reference/combining#schema-composition'
+    - url: 'https://json-schema.org/understanding-json-schema/reference/combining#not'
       title: Schema Composition
     - url: 'https://json-schema.org/draft/2020-12/json-schema-core#name-not'
       title: Draft 2020-12
@@ -160,7 +160,7 @@
       title: Modeling a file system with JSON Schema
     - url: 'https://json-schema.org/understanding-json-schema/reference/array#unevaluateditems'
       title: Unevaluated Items
-    - url: 'https://json-schema.org/understanding-json-schema/reference/combining#schema-composition'
+    - url: 'https://json-schema.org/understanding-json-schema/reference/combining#oneOf'
       title: Schema Composition
     - url: 'https://json-schema.org/draft/2020-12/json-schema-core#name-oneof'
       title: Draft 2020-12
@@ -224,7 +224,7 @@
   links:
     - url: 'https://json-schema.org/learn/miscellaneous-examples'
       title: Miscellaneous Examples
-    - url: 'https://json-schema.org/understanding-json-schema/reference/conditionals#applying-subschemas-conditionally'
+    - url: 'https://json-schema.org/understanding-json-schema/reference/conditionals#dependentRequired'
       title: Applying Subschemas Conditionally
     - url: 'https://json-schema.org/draft/2020-12/json-schema-validation#name-dependentrequired'
       title: Draft 2020-12
@@ -414,7 +414,7 @@
   vocabulary: [Content]
   learnjsonschemalink: 'https://www.learnjsonschema.com/2020-12/content/contentencoding'
   links:
-    - url: 'https://json-schema.org/understanding-json-schema/reference/non_json_data#contentencoding'
+    - url: 'https://json-schema.org/understanding-json-schema/reference/non_json_data#contentmediatype-and-contentencoding'
       title: contentEncoding
     - url: 'https://json-schema.org/draft/2020-12/json-schema-validation#name-contentencoding'
       title: Draft 2020-12
@@ -422,7 +422,7 @@
   vocabulary: [Content]
   learnjsonschemalink: 'https://www.learnjsonschema.com/2020-12/content/contentmediatype'
   links:
-    - url: 'https://json-schema.org/understanding-json-schema/reference/non_json_data#contentmediatype'
+    - url: 'https://json-schema.org/understanding-json-schema/reference/non_json_data#contentmediatype-and-contentencoding'
       title: contentMediaType
     - url: 'https://json-schema.org/draft/2020-12/json-schema-validation#name-contentmediatype'
       title: Draft 2020-12

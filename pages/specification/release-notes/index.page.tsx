@@ -82,7 +82,7 @@ export default function ImplementationsPages({
           body='Draft 05 release notes.'
           headerSize='small'
           bodyTextSize='small'
-          link='/draft-05#explanation-for-lack-of-draft-05-meta-schema'
+          link='/draft-05#explanation-for-lack-of-draft-05-meta-schemas'
         />
       </div>
       <NextPrevButton
