@@ -3554,3 +3554,26 @@
   homepage: 'https://github.com/clairey-zx81/json-model'
   supportedDialects:
     draft: ['2020-12']
+
+- name: 'json-schema-from-sample'
+  description: 'Generates a JSON Schema from one JSON sample. It reads the JSON text itself, so 1.0 and 1e3 stay number and only numbers written with digits alone become integer. Properties present in every object are marked required. String formats (date-time, date, email, uri, uuid) are set only when every string at a place matches, and they are reported as guesses. No runtime dependencies.'
+  toolingTypes: ['data-to-schema']
+  environments: ['Node.js 18 or later', 'browsers']
+  languages: ['TypeScript', 'JavaScript']
+  creators:
+    - name: 'Muhammad Sohail'
+      username: 'Sohailkakar'
+      platform: 'github'
+  maintainers:
+    - name: 'Muhammad Sohail'
+      username: 'Sohailkakar'
+      platform: 'github'
+  license: 'MIT'
+  source: 'https://github.com/Sohailkakar/json-schema-from-sample'
+  homepage: 'https://devlar.dev/tools/json-schema-generator/'
+  supportedDialects:
+    draft: ['7', '2020-12']
+  toolingListingNotes: 'Writes draft 2020-12 or draft-07. Not on npm yet; install from GitHub. The same engine runs in the browser at https://devlar.dev/tools/json-schema-generator/.'
+  compliance:
+    config:
+      instructions: 'The test suite checks every generated schema with Ajv against the draft 2020-12 and draft-07 meta schemas.'
