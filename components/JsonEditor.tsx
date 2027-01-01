@@ -286,6 +286,21 @@ const deserializeCode = (code: string): CustomElement[] => {
   return paragraphs;
 };
 
+const getJsonSchemaReferenceLink = (
+  syntaxType: string | undefined,
+  text: string,
+): string | null => {
+  if (!syntaxType || !Object.hasOwn(jsonSchemaReferences, syntaxType)) {
+    return null;
+  }
+  const references = jsonSchemaReferences[syntaxType];
+  if (!references || !Object.hasOwn(references, text)) {
+    return null;
+  }
+  const link = references[text];
+  return typeof link === 'string' ? link : null;
+};
+
 export default function JsonEditor({
   initialCode,
   isJsonc = false,
@@ -652,14 +667,14 @@ export default function JsonEditor({
                     .includes(leaf.syntaxPart?.parentJsonPath);
                   if (
                     isJsonScope &&
-                    jsonSchemaReferences.objectProperty[leaf.text]
+                    getJsonSchemaReferenceLink('objectProperty', leaf.text)
                   ) {
                     return 'cursor-pointer text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 decoration-blue-500/30 hover:decoration-blue-500/50 underline underline-offset-4';
                   }
                   return 'text-blue-700 dark:text-cyan-500';
                 }
                 if (leaf.syntaxPart?.type === 'stringValue') {
-                  if (jsonSchemaReferences.stringValue[leaf.text]) {
+                  if (getJsonSchemaReferenceLink('stringValue', leaf.text)) {
                     return 'cursor-pointer text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-300 decoration-amber-500/30 hover:decoration-amber-500/50 underline underline-offset-4';
                   }
                   return 'text-green-700 dark:text-lime-200';
@@ -690,9 +705,10 @@ export default function JsonEditor({
                 }
               })();
 
-              const link: null | string = (() =>
-                jsonSchemaReferences?.[leaf.syntaxPart?.type]?.[leaf.text] ||
-                null)();
+              const link: null | string = getJsonSchemaReferenceLink(
+                leaf.syntaxPart?.type,
+                leaf.text,
+              );
 
               return (
                 <span
