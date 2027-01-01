@@ -46,20 +46,28 @@ export default function ToolingDetailModal({
         onClick={onClose}
       ></div>
       <div
-        className='bg-white dark:bg-slate-800 rounded-lg p-8 max-w-full lg:max-w-4xl w-10/12 lg:w-full relative top-8 z-50 max-h-[80vh] overflow-y-auto'
+        role='dialog'
+        aria-modal='true'
+        aria-labelledby='tool-detail-title'
+        className='bg-white dark:bg-slate-800 rounded-lg p-8 max-w-full lg:max-w-4xl w-10/12 lg:w-full min-w-0 relative top-8 z-50 max-h-[80vh] overflow-y-auto'
         style={{ overflowWrap: 'anywhere' }}
       >
         <div className='flex justify-end absolute top-0 right-0 mt-6 mr-6'>
           <Button
+            type='button'
             onClick={onClose}
             variant='ghost'
             size='icon'
+            aria-label='Close'
             className='text-gray-500 hover:text-gray-300'
           >
-            <CancelIcon className='fill-current stroke-current w-4 h-4' />
+            <CancelIcon
+              className='fill-current stroke-current w-4 h-4'
+              aria-hidden='true'
+            />
           </Button>
         </div>
-        <div className='mt-4 flex flex-row items-center justify-start gap-2'>
+        <div className='mt-4 flex flex-row items-center justify-start gap-2 pr-12'>
           {tool.landscape?.logo && (
             <div className='p-2 flex flex-row items-center dark:bg-white rounded-md flex-none'>
               <Image
@@ -71,15 +79,18 @@ export default function ToolingDetailModal({
               />
             </div>
           )}
-          <div>
-            <h2 className='text-h4 font-bold flex items-center gap-x-2'>
-              {tool.name}
+          <div className='min-w-0 flex-1'>
+            <h2
+              id='tool-detail-title'
+              className='text-h4 font-bold flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0'
+            >
+              <span className='min-w-0 break-words'>{tool.name}</span>
               {tool.status === 'obsolete' && (
                 <Tag intent='error'>{tool.status}</Tag>
               )}
             </h2>
             {tool.description && (
-              <p className='text-gray-600 dark:text-slate-300 mt-1 text-sm md:text-base'>
+              <p className='text-gray-600 dark:text-slate-300 mt-1 text-sm md:text-base break-words'>
                 {tool.description}
               </p>
             )}

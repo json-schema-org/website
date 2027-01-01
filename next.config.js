@@ -1,3 +1,6 @@
+const path = require('path');
+const webpack = require('webpack');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -43,6 +46,19 @@ const nextConfig = {
     );
 
     fileLoaderRule.exclude = /\.svg$/i;
+
+    // The tool dialog imports StyledMarkdown. Rendering the real renderer
+    // pulls components that are not part of the covered set into component
+    // tests, so those tests substitute a stand-in.
+    if (process.env.CYPRESS_COMPONENT_TEST === '1') {
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(
+          /[/\\]components[/\\]StyledMarkdown(\.tsx)?$/,
+          path.join(__dirname, 'cypress/support/StyledMarkdownStub.tsx'),
+        ),
+      );
+    }
+
     return config;
   },
 };
