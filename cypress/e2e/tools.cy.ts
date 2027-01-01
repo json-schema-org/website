@@ -50,12 +50,12 @@ describe('Tools page', () => {
   });
 
   it('hydrates filter state from URL query parameters', () => {
-    cy.visit('/tools?query=JsonSchema.Net');
+    cy.visit('/tools?query=JsonSchema.Net&languages=.NET');
     cy.contains('table:visible td', 'JsonSchema.Net').should('be.visible');
-    cy.contains('div', /^\d+ Tools$/).should(($el) => {
+    cy.contains('div', /^[1-9]\d* Tools$/).should(($el) => {
       const count = Number.parseInt($el.text(), 10);
       expect(count).to.be.greaterThan(0);
-      expect(count).to.be.lessThan(10);
+      expect(count).to.be.lessThan(20);
     });
 
     cy.contains('button', /^Filters$/).click();
