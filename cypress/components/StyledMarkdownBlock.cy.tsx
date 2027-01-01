@@ -301,8 +301,11 @@ describe('StyledMarkdownBlock', () => {
             '<link rel="stylesheet" href="https://evil.example/x.css">',
             '<svg onload="alert(1)"><script>SVG_SCRIPT</script><path d="M0 0" /></svg>',
             '<img src="javascript:alert(1)" onerror="alert(1)" alt="bad image">',
-            '<div onclick="alert(1)">still here</div>',
-            '<iframe src="https://example.com/embed" srcdoc="<p>injected</p>"></iframe>',
+            '<img srcset="javascript:alert(1) 1x" alt="bad srcset">',
+            '<img srcset="https://example.com/a.png 1x, data:text/html,hi 2x" alt="mixed srcset">',
+            '<img srcset="https://example.com/a.png 1x, /icons/star.svg 2x" alt="good srcset">',
+            '<div onclick="alert(1)" style="background-image:url(javascript:alert(1))">still here</div>',
+            '<iframe src="https://example.com/embed" srcdoc="<p>injected</p>" allow="camera; microphone" sandbox="allow-scripts"></iframe>',
             '',
             '<Infobox label="Note">Info body</Infobox>',
             '<Warning label="Careful">Warn body</Warning>',
@@ -331,14 +334,31 @@ describe('StyledMarkdownBlock', () => {
     cy.get('[data-cy=markdown] iframe[srcdoc]').should('not.exist');
     cy.get('[data-cy=markdown] iframe')
       .should('have.length', 1)
-      .and('have.attr', 'src', 'https://example.com/embed');
+      .and('have.attr', 'src', 'https://example.com/embed')
+      .and('have.attr', 'sandbox', '')
+      .and('not.have.attr', 'allow');
     cy.get('[data-cy=markdown] svg').should('exist');
     cy.get('[data-cy=markdown] path').should('exist');
     cy.get('[data-cy=markdown] img[alt="bad image"]').should(
       'not.have.attr',
       'src',
     );
-    cy.contains('still here').should('not.have.attr', 'onclick');
+    cy.get('[data-cy=markdown] img[alt="bad srcset"]').should(
+      'not.have.attr',
+      'srcset',
+    );
+    cy.get('[data-cy=markdown] img[alt="mixed srcset"]').should(
+      'not.have.attr',
+      'srcset',
+    );
+    cy.get('[data-cy=markdown] img[alt="good srcset"]').should(
+      'have.attr',
+      'srcset',
+      'https://example.com/a.png 1x, /icons/star.svg 2x',
+    );
+    cy.contains('still here')
+      .should('not.have.attr', 'onclick')
+      .and('not.have.attr', 'style');
 
     cy.contains('Info body').should('exist');
     cy.contains('Note').should('exist');

@@ -167,6 +167,21 @@ export function isAllowedMarkdownHref(href: unknown): href is string {
   return ALLOWED_SCHEMES.has(`${scheme[1].toLowerCase()}:`);
 }
 
+function isAllowedMarkdownSrcSet(srcSet: unknown): srcSet is string {
+  if (typeof srcSet !== 'string') return false;
+
+  const candidates = srcSet
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (candidates.length === 0) return false;
+
+  return candidates.every((entry) => {
+    const url = entry.split(/\s+/)[0];
+    return isAllowedMarkdownHref(url);
+  });
+}
+
 export function sanitizeMarkdownHtmlProps(
   props: object | null | undefined,
 ): Record<string, unknown> {
@@ -175,7 +190,20 @@ export function sanitizeMarkdownHtmlProps(
   const next: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(props as Record<string, unknown>)) {
     const attr = key.toLowerCase();
-    if (attr.startsWith('on') || attr === 'srcdoc') continue;
+    if (
+      attr.startsWith('on') ||
+      attr === 'srcdoc' ||
+      attr === 'style' ||
+      attr === 'allow'
+    ) {
+      continue;
+    }
+    if (attr === 'srcset') {
+      if (isAllowedMarkdownSrcSet(value)) {
+        next[key] = value;
+      }
+      continue;
+    }
     if (URL_ATTRIBUTES.has(attr)) {
       if (typeof value === 'string' && isAllowedMarkdownHref(value)) {
         next[key] = value;
@@ -204,7 +232,10 @@ export function createSafeMarkdownElement(
   if (!ALLOWED_HTML_TAGS.has(tag)) return null;
 
   const safeProps = sanitizeMarkdownHtmlProps(props);
-  if (tag === 'iframe' && typeof safeProps.src !== 'string') return null;
+  if (tag === 'iframe') {
+    if (typeof safeProps.src !== 'string') return null;
+    safeProps.sandbox = '';
+  }
 
   return React.createElement(
     tag as keyof React.JSX.IntrinsicElements,
