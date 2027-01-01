@@ -167,5 +167,13 @@ export default function getScopesOfParsedJsonSchema(
     });
   }
 
+  appendSchemaMap(scopes, parsedJsonSchema.$defs, `${jsonPath}['$defs']`, seen);
+  appendSchemaMap(
+    scopes,
+    parsedJsonSchema.definitions,
+    `${jsonPath}['definitions']`,
+    seen,
+  );
+
   return scopes;
 }
