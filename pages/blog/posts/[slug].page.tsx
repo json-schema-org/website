@@ -19,17 +19,26 @@ export async function getStaticPaths() {
   return getStaticMarkdownPaths('pages/blog/posts');
 }
 export async function getStaticProps(args: any) {
-  return getStaticMarkdownProps(args, 'pages/blog/posts');
+  const result = await getStaticMarkdownProps(args, 'pages/blog/posts');
+  const content = result?.props?.content ?? '';
+  return {
+    props: {
+      ...result.props,
+      readingMinutes: readingTime(content).minutes,
+    },
+  };
 }
 
 export default function StaticMarkdownPage({
   frontmatter,
   content,
+  readingMinutes,
 }: {
   frontmatter: any;
   content: any;
+  readingMinutes?: number;
 }) {
-  const timeToRead = Math.ceil(readingTime(content).minutes);
+  const timeToRead = Math.ceil(readingMinutes ?? 0);
   const authors = (frontmatter.authors || [])
     .map((author: any) => author?.name)
     .filter(Boolean);

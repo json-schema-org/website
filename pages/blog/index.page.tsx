@@ -331,7 +331,7 @@ export default function StaticMarkdownPage({
 
         {/* Blog Posts Grid */}
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6 grid-flow-row mb-16 bg-white dark:bg-slate-800 mx-auto p-4'>
-          {currentPagePosts.map((blogPost: any, idx: number) => {
+          {currentPagePosts.map((blogPost: any) => {
             const { frontmatter } = blogPost;
             const postTimeToRead = Math.ceil(blogPost.readingMinutes);
 
@@ -347,8 +347,6 @@ export default function StaticMarkdownPage({
                       alt={frontmatter.title}
                       fill
                       className='object-cover transition-transform duration-300 group-hover:scale-110'
-                      loading={idx < 10 ? 'eager' : 'lazy'}
-                      priority={idx < 10}
                       quality={75}
                     />
                     <div className='absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 pointer-events-none' />
