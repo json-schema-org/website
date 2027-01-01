@@ -5,7 +5,7 @@ export const REGEX_TAB_GROUPS =
   /\[tabs-start\s*"(?<label>.*)"\]((?!\[tabs-start).|\n)*\[tabs-end\]/gm;
 
 export const TAB_REGEX =
-  /(?<=\[tab )\s*"(?<label>.*)"\](?<markdown>(.|\n)*?)\[tab/gm;
+  /(?<=(?:^|[\r\n\]])[ \t]*)\[\s*tab\s+"(?<label>[^"\r\n]*)"\s*\](?<markdown>[\s\S]*?)(?=(?<=(?:^|[\r\n\]])[ \t]*)\[\s*tab\s+"[^"\r\n]*"\s*\]|\[\s*tabs-end\s*\]|(?![\s\S]))/gm;
 
 export type Element = {
   type: 'markdown' | 'tabs-group';
