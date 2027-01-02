@@ -358,9 +358,8 @@ describe('StyledMarkdownBlock', () => {
       'srcset',
       'https://example.com/a.png 1x, /icons/star.svg 2x',
     );
-    cy.contains('still here')
-      .should('not.have.attr', 'onclick')
-      .and('not.have.attr', 'style');
+    cy.contains('still here').should('not.have.attr', 'onclick');
+    cy.contains('still here').should('not.have.attr', 'style');
 
     cy.contains('Info body').should('exist');
     cy.contains('Note').should('exist');
